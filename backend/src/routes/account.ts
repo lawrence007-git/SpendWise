@@ -2,7 +2,10 @@ import { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { db } from "../db/index.js";
 import { accounts } from "../db/schema.js";
-import { eq, and, isNull } from "drizzle-orm";
+import { eq, and, isNull, desc } from "drizzle-orm";
+import { transactions, categories } from "../db/schema.js";
+import { toMinor } from "../lib/money.js";
+import { balanceDeltas, withBalance } from "../lib/balance.js";
 import { requireUser } from "../auth/requireUser.js";
 
 const createAccountSchema = z.object({
@@ -25,6 +28,10 @@ const createAccountSchema = z.object({
       "Opening balance must be a valid positive number with up to 2 decimal places",
     )
     .default("0.00"),
+  last4: z
+    .string()
+    .regex(/^\d{4}$/, "Last 4 digits must be exactly 4 numbers")
+    .optional(),
 });
 
 const accountIdParamSchema = z.object({
@@ -39,8 +46,9 @@ export async function accountRoutes(app: FastifyInstance) {
       .select()
       .from(accounts)
       .where(and(eq(accounts.ownerId, userId), isNull(accounts.archiveAt)));
+    const deltas = await balanceDeltas(userId);
 
-    return reply.send(userAccounts);
+    return reply.send(userAccounts.map((a) => withBalance(a, deltas)));
   });
 
   app.get("/accounts/:id", { preHandler: requireUser }, async (req, reply) => {
@@ -63,7 +71,7 @@ export async function accountRoutes(app: FastifyInstance) {
     if (!account) {
       return reply.status(404).send({ error: "Account not found" });
     }
-    return reply.send(account);
+    return reply.send(withBalance(account, await balanceDeltas(userId)));
   });
 
   app.post("/accounts", { preHandler: requireUser }, async (req, reply) => {
@@ -77,15 +85,22 @@ export async function accountRoutes(app: FastifyInstance) {
       });
     }
 
-    const { name, accountType, currency, openingBalance } =
+    const { name, accountType, currency, openingBalance, last4 } =
       validationResult.data;
 
     const [newAccount] = await db
       .insert(accounts)
-      .values({ ownerId: userId, name, accountType, currency, openingBalance })
+      .values({
+        ownerId: userId,
+        name,
+        accountType,
+        currency,
+        openingBalance,
+        last4,
+      })
       .returning();
 
-    return reply.status(201).send(newAccount);
+    return reply.status(201).send(withBalance(newAccount, new Map()));
   });
 
   app.patch(
@@ -120,7 +135,55 @@ export async function accountRoutes(app: FastifyInstance) {
           .status(404)
           .send({ error: "Account not found or unauthorized" });
       }
+      await db
+        .delete(transactions)
+        .where(
+          and(eq(transactions.accountId, id), eq(transactions.ownerId, userId)),
+        );
+
       return reply.send(updatedAccount);
+    },
+  );
+
+  app.get(
+    "/accounts/activity",
+    { preHandler: requireUser },
+    async (req, reply) => {
+      const userId = req.currentUser.id;
+
+      const rows = await db
+        .select({
+          id: transactions.id,
+          date: transactions.transactionDate,
+          description: transactions.description,
+          accountId: transactions.accountId,
+          type: transactions.transactionType,
+          amount: transactions.amount,
+          icon: categories.icon,
+        })
+        .from(transactions)
+        .innerJoin(accounts, eq(accounts.id, transactions.accountId))
+        .leftJoin(categories, eq(categories.id, transactions.categoryId))
+        .where(
+          and(eq(transactions.ownerId, userId), isNull(accounts.archiveAt)),
+        )
+        .orderBy(
+          desc(transactions.transactionDate),
+          desc(transactions.createdAt),
+        )
+        .limit(10);
+
+      return reply.send(
+        rows.map((r) => ({
+          id: r.id,
+          date: r.date,
+          description: r.description,
+          accountId: r.accountId,
+          icon: r.icon ?? "receipt",
+          amountMinor:
+            r.type === "expense" ? -toMinor(r.amount) : toMinor(r.amount),
+        })),
+      );
     },
   );
 }

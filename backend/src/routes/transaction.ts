@@ -4,10 +4,11 @@ import { db } from "../db/index.js";
 import { accounts, categories, transactions } from "../db/schema.js";
 import { and, desc, eq, gte, isNull, lte } from "drizzle-orm";
 import { requireUser } from "../auth/requireUser.js";
+import { toMinor } from "../lib/money.js";
+import { accountBalanceMinor, signedMinor } from "../lib/balance.js";
 
 const createTransactionSchema = z.object({
   accountId: z.uuid("Invalid account id"),
-  // null or omitted = uncategorized
   categoryId: z.uuid("Invalid category id").nullable().optional(),
   transactionType: z.enum(["income", "expense"], {
     message: "Type must be income or expense",
@@ -153,6 +154,14 @@ export async function transactionRoutes(app: FastifyInstance) {
           .send({ error: "Category type must match the transaction type" });
       }
     }
+    if (transactionType === "expense") {
+      const balance = await accountBalanceMinor(account);
+      if (balance < toMinor(amount)) {
+        return reply
+          .status(400)
+          .send({ error: `Not enough balance in ${account.name}` });
+      }
+    }
 
     const [created] = await db
       .insert(transactions)
@@ -192,36 +201,49 @@ export async function transactionRoutes(app: FastifyInstance) {
           details: z.flattenError(v.error),
         });
       }
+      const [existing] = await db
+        .select()
+        .from(transactions)
+        .where(
+          and(eq(transactions.id, p.data.id), eq(transactions.ownerId, userId)),
+        );
+      if (!existing)
+        return reply.status(404).send({ error: "Transaction not found" });
 
-      // Changing the category or the type: re-check that they still match.
-      const { categoryId, transactionType } = v.data;
-      if (categoryId !== undefined || transactionType !== undefined) {
-        const [existing] = await db
+      const { categoryId, transactionType, amount } = v.data;
+      const nextType = transactionType ?? existing.transactionType;
+      const nextCategoryId =
+        categoryId === undefined ? existing.categoryId : categoryId;
+
+      if (nextCategoryId) {
+        const category = await findCategory(userId, nextCategoryId);
+        if (!category) {
+          return reply.status(404).send({ error: "Category not found" });
+        }
+        if (category.transactionType !== nextType) {
+          return reply.status(400).send({
+            error: "Category type must match the transaction type",
+          });
+        }
+      }
+
+      const change =
+        signedMinor(nextType, amount ?? existing.amount) -
+        signedMinor(existing.transactionType, existing.amount);
+
+      if (change < 0) {
+        const [account] = await db
           .select()
-          .from(transactions)
-          .where(
-            and(
-              eq(transactions.id, p.data.id),
-              eq(transactions.ownerId, userId),
-            ),
-          );
-        if (!existing)
-          return reply.status(404).send({ error: "Transaction not found" });
+          .from(accounts)
+          .where(eq(accounts.id, existing.accountId));
+        if (!account)
+          return reply.status(404).send({ error: "Account not found" });
 
-        const nextType = transactionType ?? existing.transactionType;
-        const nextCategoryId =
-          categoryId === undefined ? existing.categoryId : categoryId;
-
-        if (nextCategoryId) {
-          const category = await findCategory(userId, nextCategoryId);
-          if (!category) {
-            return reply.status(404).send({ error: "Category not found" });
-          }
-          if (category.transactionType !== nextType) {
-            return reply.status(400).send({
-              error: "Category type must match the transaction type",
-            });
-          }
+        const balance = await accountBalanceMinor(account);
+        if (balance + change < 0) {
+          return reply
+            .status(400)
+            .send({ error: `Not enough balance in ${account.name}` });
         }
       }
 
@@ -252,16 +274,32 @@ export async function transactionRoutes(app: FastifyInstance) {
           details: z.flattenError(p.error),
         });
       }
-
-      const [deleted] = await db
-        .delete(transactions)
+      const [existing] = await db
+        .select()
+        .from(transactions)
         .where(
           and(eq(transactions.id, p.data.id), eq(transactions.ownerId, userId)),
-        )
-        .returning();
-
-      if (!deleted)
+        );
+      if (!existing)
         return reply.status(404).send({ error: "Transaction not found" });
+
+      if (existing.transactionType === "income") {
+        const [account] = await db
+          .select()
+          .from(accounts)
+          .where(eq(accounts.id, existing.accountId));
+        if (!account)
+          return reply.status(404).send({ error: "Account not found" });
+
+        const balance = await accountBalanceMinor(account);
+        if (balance - toMinor(existing.amount) < 0) {
+          return reply.status(400).send({
+            error: `Can't delete: ${account.name} would have a negative balance`,
+          });
+        }
+      }
+
+      await db.delete(transactions).where(eq(transactions.id, existing.id));
       return reply.status(204).send();
     },
   );

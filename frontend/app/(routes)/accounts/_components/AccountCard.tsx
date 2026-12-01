@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { KIND, openingMinor, TONE } from "@/lib/account";
+import { balanceMinor, KIND, openingMinor, TONE } from "@/lib/account";
 import { peso } from "@/lib/account";
 import type { Account } from "@/lib/types";
 import { Wave } from "./AccountWave";
@@ -15,14 +15,13 @@ import { Wave } from "./AccountWave";
 type Props = {
   account: Account;
   hidden: boolean;
-  onSetPrimary: (id: string) => void;
   onArchive: (id: string) => void;
 };
 
 export function AccountCard({
   account: a,
   hidden,
-  onSetPrimary,
+
   onArchive,
 }: Props) {
   const k = KIND[a.accountType];
@@ -52,12 +51,17 @@ export function AccountCard({
             {a.name}
           </h2>
           <p className="text-2xl font-extrabold tabular-nums text-foreground">
-            {hidden ? "₱ ••••" : peso(openingMinor(a))}
+            {hidden ? "₱ ••••" : peso(balanceMinor(a))}
           </p>
           {a.last4 && (
-            <p className="text-xs tracking-widest text-muted-foreground">
-              •••• {a.last4}
-            </p>
+            <div className="mt-1 flex items-center gap-2">
+              <span className="text-xs tracking-[0.2em] text-muted-foreground">
+                •••• •••• ••••
+              </span>
+              <span className="text-sm font-semibold tracking-wider text-foreground/80">
+                {a.last4}
+              </span>
+            </div>
           )}
         </div>
 
@@ -72,10 +76,8 @@ export function AccountCard({
               <MoreVertical className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
+
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => onSetPrimary(a.id)}>
-              Set as primary
-            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => onArchive(a.id)}
               className="text-destructive"

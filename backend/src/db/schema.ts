@@ -10,9 +10,8 @@ import {
   date,
   uniqueIndex,
   smallint,
-  check,
+  boolean,
 } from "drizzle-orm/pg-core";
-import { sql } from "drizzle-orm";
 
 export const transactionTypeEnum = pgEnum("transaction_type", [
   "income",
@@ -75,6 +74,8 @@ export const accounts = pgTable(
     name: varchar("name", { length: 100 }).notNull(),
     accountType: accountTypeEnum("type").notNull(),
     currency: varchar("currency", { length: 3 }).default("PHP").notNull(),
+    last4: varchar("last4", { length: 4 }),
+
     openingBalance: numeric("opening_balance", { precision: 12, scale: 2 })
       .default("0.00")
       .notNull(),
@@ -83,6 +84,7 @@ export const accounts = pgTable(
       .defaultNow()
       .notNull(),
   },
+
   (t) => [index("accounts_owner_id_idx").on(t.ownerId)],
 );
 

@@ -4,7 +4,13 @@ import { useState, useCallback, useEffect } from "react";
 import { Wallet } from "lucide-react";
 import type { Account, Activity } from "@/lib/types";
 import { useApi } from "@/lib/api";
-import { openingMinor, fromApi, type ApiAccount } from "@/lib/account";
+import {
+  balanceMinor,
+  fromApi,
+  fromApiActivity,
+  type ApiAccount,
+  type ApiActivity,
+} from "@/lib/account";
 import { AccountCard } from "./AccountCard";
 import { AddAccountDialog } from "./AccountDialog";
 import { AccountsHeader } from "./AccountHeader";
@@ -14,12 +20,12 @@ import { useAuth } from "@clerk/nextjs";
 
 /** Client container: owns the state and composes the presentational pieces. */
 type Props = {
-  activity: Activity[];
   changePct?: number;
 };
 
-export function AccountsView({ activity, changePct }: Props) {
+export function AccountsView({ changePct }: Props) {
   const [loading, setLoading] = useState(true);
+  const [activity, setActivity] = useState<Activity[]>([]);
   const [error, setError] = useState<string | null>(null);
   const api = useApi();
   const { isLoaded, isSignedIn } = useAuth();
@@ -29,8 +35,12 @@ export function AccountsView({ activity, changePct }: Props) {
 
   const load = useCallback(async () => {
     try {
-      const rows = await api<ApiAccount[]>("/accounts");
+      const [rows, all] = await Promise.all([
+        api<ApiAccount[]>("/accounts"),
+        api<ApiActivity[]>("/accounts/activity"),
+      ]);
       setAccounts(rows.map(fromApi));
+      setActivity(all.map(fromApiActivity));
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -43,10 +53,8 @@ export function AccountsView({ activity, changePct }: Props) {
     if (isLoaded && isSignedIn) load();
   }, [isLoaded, isSignedIn, load]);
 
-  const total = accounts.reduce((s, a) => s + openingMinor(a), 0);
+  const total = accounts.reduce((s, a) => s + balanceMinor(a), 0);
   const addAccount = (a: Account) => setAccounts((xs) => [...xs, a]);
-  const setPrimary = (id: string) =>
-    setAccounts((xs) => xs.map((a) => ({ ...a, primary: a.id === id })));
 
   const archive = async (id: string) => {
     const previous = accounts;
@@ -102,7 +110,6 @@ export function AccountsView({ activity, changePct }: Props) {
               key={a.id}
               account={a}
               hidden={hidden}
-              onSetPrimary={setPrimary}
               onArchive={archive}
             />
           ))}

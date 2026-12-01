@@ -1,7 +1,15 @@
 import { Banknote, Landmark, Smartphone } from "lucide-react";
 import { z } from "zod";
-import type { Kind, Tone } from "./types";
+import type { Activity, CategoryIcon, Kind, Tone } from "./types";
 import type { Account } from "./types";
+import { CATEGORY_ICONS } from "./category";
+
+export const balanceMinor = (a: Pick<Account, "balance">) => toMinor(a.balance);
+export type ApiActivity = Omit<Activity, "icon"> & { icon: CategoryIcon };
+export const fromApiActivity = (a: ApiActivity): Activity => ({
+  ...a,
+  icon: CATEGORY_ICONS[a.icon],
+});
 
 export const KIND = {
   bank: { label: "Bank", icon: Landmark },
@@ -51,7 +59,8 @@ export const addAccountSchema = z.object({
   last4: z.string().regex(/^(\d{4})?$/, "Last 4 digits only"),
   opening: z
     .string()
-    .regex(/^\d{1,10}(\.\d{1,2})?$/, "Enter a valid amount, e.g. 1500.00"),
+    .regex(/^\d{1,10}(\.\d{1,2})?$/, "Enter a valid amount, e.g. 1500.00")
+    .refine((v) => toMinor(v) > 0, "Amount must be greater than 0"),
 });
 
 export type ApiAccount = Omit<Account, "tone">;

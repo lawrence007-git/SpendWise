@@ -6,14 +6,14 @@ export type Tone = "primary" | "success" | "glow" | "amber";
 export type Account = {
   id: string;
   name: string;
+  balance: string;
   accountType: Kind;
   currency: string;
   tone: Tone;
-  last4?: string;
+  last4?: string | null;
   openingBalance: string;
   archiveAt: string | null;
   createdAt: string;
-  primary?: boolean;
 };
 
 export type Activity = {

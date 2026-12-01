@@ -48,7 +48,8 @@ export function AddAccountDialog({ onAdd }: { onAdd: (a: Account) => void }) {
           name: p.data.name,
           accountType: p.data.kind,
           currency: "PHP",
-          openingBalance: p.data.opening, // string, as the API expects
+          openingBalance: p.data.opening,
+          last4: p.data.last4 || undefined, // string, as the API expects
         }),
       });
       onAdd(fromApi(created));
