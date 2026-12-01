@@ -95,10 +95,10 @@ export type Category = {
 export type Budget = {
   id: string;
   categoryId: string;
-  periodMonth: number; // 1–12
+  periodMonth: number;
   periodYear: number;
-  amount: string; // decimal string, e.g. "10000.00"
-  currency: string; // ISO 4217, e.g. "PHP"
+  amount: string;
+  currency: string;
   createdAt: string;
   updatedAt: string;
 };
@@ -123,11 +123,15 @@ export type BudgetActivityItem = {
   date: string; // YYYY-MM-DD
   categoryId: string;
   amount: string; // decimal string, positive
-  action: "spent" | "refund";
+  action: "spent";
 };
 
-/* ---------- derived UI shapes ---------- */
-export type BudgetStatus = "on_track" | "near_limit" | "over";
+export type BudgetSummary = {
+  currency: string; // the user's default currency; spending is only summed in this currency
+  spent: BudgetSpend[];
+  weekly: BudgetWeek[];
+  activity: BudgetActivityItem[];
+};
 
 export type BudgetLine = {
   budget: Budget;
@@ -137,6 +141,9 @@ export type BudgetLine = {
   pct: number;
   status: BudgetStatus;
 };
+
+/* ---------- derived UI shapes ---------- */
+export type BudgetStatus = "on_track" | "near_limit" | "over";
 
 /* ---------- UI state ---------- */
 export type Tab = "all" | TxType;

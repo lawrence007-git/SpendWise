@@ -33,7 +33,7 @@ type Props = {
   currency: string;
   categories: Category[];
   budgets: Budget[];
-  onSave: (categoryId: string, amount: string, id?: string) => void;
+  onSave: (categoryId: string, amount: string, id?: string) => Promise<void>;
 };
 
 export function BudgetDialog({
@@ -49,6 +49,7 @@ export function BudgetDialog({
   const [categoryId, setCategoryId] = useState("");
   const [amount, setAmount] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -67,11 +68,20 @@ export function BudgetDialog({
           !budgets.some((b) => inPeriod(b, period) && b.categoryId === c.id),
       );
 
-  const submit = () => {
+  const submit = async () => {
     const p = budgetSchema.safeParse({ categoryId, amount });
     if (!p.success) return setError(p.error.issues[0].message);
-    onSave(p.data.categoryId, p.data.amount, editing?.id);
-    onOpenChange(false);
+
+    setSaving(true);
+    setError(null);
+    try {
+      await onSave(p.data.categoryId, p.data.amount, editing?.id);
+      onOpenChange(false);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -139,10 +149,10 @@ export function BudgetDialog({
         <DialogFooter>
           <Button
             onClick={submit}
-            disabled={!editing && available.length === 0}
+            disabled={!saving && available.length === 0}
             className="bg-gradient-brand text-primary-foreground hover:opacity-90"
           >
-            {editing ? "Save changes" : "Set budget"}
+            {saving ? "Saving" : editing ? "Save Changes" : "Set budget"}
           </Button>
         </DialogFooter>
       </DialogContent>

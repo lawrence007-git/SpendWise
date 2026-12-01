@@ -1,8 +1,21 @@
 import { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { db } from "../db/index.js";
-import { budgets, categories, users } from "../db/schema.js";
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { fromMinor, toMinor } from "../lib/money.js";
+import { APP_TZ, isoDate, todayIn } from "../lib/date.js";
+import { budgets, categories, users, transactions } from "../db/schema.js";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  isNull,
+  isNotNull,
+  lt,
+  sql,
+  gte,
+  inArray,
+} from "drizzle-orm";
 import { requireUser } from "../auth/requireUser.js";
 
 const createBudgetSchema = z.object({
@@ -39,6 +52,11 @@ const listQuerySchema = z.object({
   month: z.coerce.number().int().min(1).max(12).optional(),
   year: z.coerce.number().int().min(2000).max(2100).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
+});
+
+const summaryQuerySchema = z.object({
+  month: z.coerce.number().int().min(1).max(12),
+  year: z.coerce.number().int().min(2000).max(2100),
 });
 
 // Postgres unique_violation (SQLSTATE 23505), raw or wrapped by the driver.
@@ -78,6 +96,141 @@ export async function budgetRoutes(app: FastifyInstance) {
 
     return reply.send(rows);
   });
+
+  app.get(
+    "/budgets/summary",
+    { preHandler: requireUser },
+    async (req, reply) => {
+      const userId = req.currentUser.id;
+      const q = summaryQuerySchema.safeParse(req.query);
+      if (!q.success) {
+        return reply.status(400).send({
+          error: "Invalid query",
+          details: z.flattenError(q.error),
+        });
+      }
+      const { month, year } = q.data;
+
+      // Half-open range [from, to): hits transactions_owner_date_idx
+      const from = isoDate(year, month, 1);
+      const to =
+        month === 12 ? isoDate(year + 1, 1, 1) : isoDate(year, month + 1, 1);
+      const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+
+      const [user] = await db
+        .select({ currency: users.defaultCurrency })
+        .from(users)
+        .where(eq(users.id, userId));
+      const currency = user?.currency ?? "PHP";
+
+      const inMonth = and(
+        eq(transactions.ownerId, userId),
+        eq(transactions.transactionType, "expense"),
+        eq(transactions.currency, currency),
+        gte(transactions.transactionDate, from),
+        lt(transactions.transactionDate, to),
+        isNotNull(transactions.categoryId),
+      );
+
+      const [spentRows, budgetRows] = await Promise.all([
+        db
+          .select({
+            categoryId: transactions.categoryId,
+            spent: sql<string>`sum(${transactions.amount})`,
+          })
+          .from(transactions)
+          .where(inMonth)
+          .groupBy(transactions.categoryId),
+        db
+          .select({ categoryId: budgets.categoryId })
+          .from(budgets)
+          .where(
+            and(
+              eq(budgets.ownerId, userId),
+              eq(budgets.periodMonth, month),
+              eq(budgets.periodYear, year),
+              eq(budgets.currency, currency),
+            ),
+          ),
+      ]);
+
+      const spent = spentRows.map((r) => ({
+        categoryId: r.categoryId!,
+        periodMonth: month,
+        periodYear: year,
+        spent: r.spent,
+      }));
+
+      const budgeted = budgetRows.map((r) => r.categoryId);
+      if (budgeted.length === 0) {
+        return reply.send({ currency, spent, weekly: [], activity: [] });
+      }
+
+      // weekly + activity only cover budgeted categories, so they compare against the total limit
+      const inBudgeted = and(
+        inMonth,
+        inArray(transactions.categoryId, budgeted),
+      );
+
+      const [dailyRows, activityRows] = await Promise.all([
+        db
+          .select({
+            date: transactions.transactionDate,
+            spent: sql<string>`sum(${transactions.amount})`,
+          })
+          .from(transactions)
+          .where(inBudgeted)
+          .groupBy(transactions.transactionDate),
+        db
+          .select({
+            id: transactions.id,
+            date: transactions.transactionDate,
+            categoryId: transactions.categoryId,
+            amount: transactions.amount,
+          })
+          .from(transactions)
+          .where(inBudgeted)
+          .orderBy(
+            desc(transactions.transactionDate),
+            desc(transactions.createdAt),
+          )
+          .limit(10),
+      ]);
+
+      // Weeks are fixed day ranges: 1–7, 8–14, 15–21, 22–28, 29–end.
+      // The current month stops at today's week; a future month gets no weeks.
+      const today = todayIn(APP_TZ);
+      const lastDay =
+        today < from
+          ? 0
+          : today >= to
+            ? daysInMonth
+            : Number(today.slice(8, 10));
+      const weekCount = lastDay === 0 ? 0 : Math.floor((lastDay - 1) / 7) + 1;
+
+      const buckets = new Array<number>(weekCount).fill(0);
+      for (const r of dailyRows) {
+        const w = Math.floor((Number(r.date.slice(8, 10)) - 1) / 7);
+        if (w < weekCount) buckets[w] += toMinor(r.spent);
+      }
+
+      let running = 0;
+      const weekly = buckets.map((m, i) => {
+        running += m;
+        return { label: `Wk ${i + 1}`, spent: fromMinor(running) };
+      });
+
+      const activity = activityRows.map((r) => ({
+        id: r.id,
+        date: r.date,
+        categoryId: r.categoryId!,
+        amount: r.amount,
+        action: "spent" as const,
+      }));
+
+      return reply.send({ currency, spent, weekly, activity });
+    },
+  );
 
   app.get("/budgets/:id", { preHandler: requireUser }, async (req, reply) => {
     const userId = req.currentUser.id;

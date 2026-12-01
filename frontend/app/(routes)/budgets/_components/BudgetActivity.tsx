@@ -29,12 +29,6 @@ const ACTION = {
     status: "Deducted",
     statusTone: "tone-success",
   },
-  refund: {
-    label: "Refund",
-    tone: "tone-blue",
-    status: "Restored",
-    statusTone: "tone-success",
-  },
 } as const;
 
 export function BudgetActivity({

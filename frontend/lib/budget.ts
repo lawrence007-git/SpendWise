@@ -15,7 +15,7 @@ export const fromMinor = (minor: number) => {
   return `${minor < 0 ? "-" : ""}${Math.trunc(a / 100)}.${String(a % 100).padStart(2, "0")}`;
 };
 
-export const formatMoney = (minor: number, currency = "PHP") =>
+export const formatMoney = (minor: number, currency: string) =>
   new Intl.NumberFormat("en-PH", { style: "currency", currency }).format(
     minor / 100,
   );
@@ -111,6 +111,7 @@ export function buildLines(
   categories: Category[],
   spent: BudgetSpend[],
   p: Period,
+  currency: string,
 ): BudgetLine[] {
   const cat = new Map(categories.map((c) => [c.id, c]));
   const sp = new Map(
@@ -125,7 +126,8 @@ export function buildLines(
       const category = cat.get(b.categoryId);
       if (!category) return [];
       const limitMinor = toMinor(b.amount);
-      const spentMinor = sp.get(b.categoryId) ?? 0;
+      const spentMinor =
+        b.currency === currency ? (sp.get(b.categoryId) ?? 0) : 0;
       const pct =
         limitMinor > 0 ? Math.round((spentMinor / limitMinor) * 100) : 0;
       return [
@@ -141,6 +143,28 @@ export function buildLines(
     })
     .sort((a, b) => b.pct - a.pct);
 }
+
+/** "This month" in the viewer's timezone. */
+export const currentPeriod = (
+  timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone,
+): Period => {
+  const [year, month] = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+  })
+    .format(new Date())
+    .split("-")
+    .map(Number);
+  return { month, year };
+};
+
+/** month=11&year=2026 */
+export const periodQuery = (p: Period) =>
+  new URLSearchParams({
+    month: String(p.month),
+    year: String(p.year),
+  }).toString();
 
 /** Totals only add budgets in the page currency; amounts in other currencies can't be summed. */
 export function summarize(lines: BudgetLine[], currency: string) {

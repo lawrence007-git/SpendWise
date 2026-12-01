@@ -69,6 +69,17 @@ export function CategoriesView() {
     }
   };
 
+  const deleteCategory = async (id: string) => {
+    const previous = categories;
+    setCategories((xs) => xs.filter((c) => c.id !== id));
+    try {
+      await api(`/categories/${id}`, { method: "DELETE" });
+    } catch (e) {
+      setCategories(previous);
+      setError((e as Error).message);
+    }
+  };
+
   const openCreate = () => setDialog({ open: true, category: null });
   const openEdit = (c: Category) => setDialog({ open: true, category: c });
 
@@ -120,6 +131,7 @@ export function CategoriesView() {
                 category={c}
                 onEdit={openEdit}
                 onToggleArchive={toggleArchive}
+                onDelete={deleteCategory}
               />
             ))}
           </div>
@@ -130,6 +142,7 @@ export function CategoriesView() {
             categories={visible}
             onEdit={openEdit}
             onToggleArchive={toggleArchive}
+            onDelete={deleteCategory}
           />
         )}
 

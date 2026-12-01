@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, Pencil } from "lucide-react";
+import { Archive, ArchiveRestore, Pencil, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -17,9 +17,15 @@ type Props = {
   categories: Category[];
   onEdit: (c: Category) => void;
   onToggleArchive: (id: string) => void;
+  onDelete: (id: string) => void;
 };
 
-export function CategoryTable({ categories, onEdit, onToggleArchive }: Props) {
+export function CategoryTable({
+  categories,
+  onEdit,
+  onToggleArchive,
+  onDelete,
+}: Props) {
   return (
     <div className="rounded-2xl border bg-card p-2 shadow-soft">
       <Table>
@@ -107,6 +113,15 @@ export function CategoryTable({ categories, onEdit, onToggleArchive }: Props) {
                     ) : (
                       <Archive className="h-4 w-4 text-destructive" />
                     )}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => onDelete(c.id)}
+                    aria-label={`Delete ${c.name}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </TableCell>
               </TableRow>

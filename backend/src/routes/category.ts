@@ -7,8 +7,18 @@ import {
   categoryColorEnum,
   categoryIconEnum,
 } from "../db/schema.js";
-import { eq, and, asc, isNull, isNotNull } from "drizzle-orm";
+import {
+  eq,
+  and,
+  getTableColumns,
+  asc,
+  isNull,
+  isNotNull,
+  sql,
+} from "drizzle-orm";
+import { transactions, users } from "../db/schema.js";
 import { requireUser } from "../auth/requireUser.js";
+import { toMinor } from "../lib/money.js";
 
 const typeEnum = z.enum(["income", "expense"], {
   message: "Type must be income or expense",
@@ -68,13 +78,38 @@ export async function categoryRoutes(app: FastifyInstance) {
     if (q.data.type) {
       conditions.push(eq(categories.transactionType, q.data.type));
     }
+    const [user] = await db
+      .select({ currency: users.defaultCurrency })
+      .from(users)
+      .where(eq(users.id, userId));
+    const currency = user?.currency ?? "PHP";
+
     const rows = await db
-      .select()
+      .select({
+        ...getTableColumns(categories),
+        transactionCount: sql<number>`count(${transactions.id})::int`,
+        total: sql<string>`coalesce(sum(${transactions.amount}), 0)`,
+      })
       .from(categories)
-      .where(and(...conditions))
+      .leftJoin(
+        transactions,
+        and(
+          eq(transactions.categoryId, categories.id),
+          eq(transactions.ownerId, userId),
+          eq(transactions.currency, currency),
+        ),
+      )
+      .where(
+        q.data.includeArchived
+          ? eq(categories.ownerId, userId)
+          : and(eq(categories.ownerId, userId), isNull(categories.archiveAt)),
+      )
+      .groupBy(categories.id)
       .orderBy(asc(categories.name));
 
-    return reply.send(rows);
+    return reply.send(
+      rows.map(({ total, ...c }) => ({ ...c, totalMinor: toMinor(total) })),
+    );
   });
   app.post("/categories", { preHandler: requireUser }, async (req, reply) => {
     const userId = req.currentUser.id;
@@ -213,6 +248,32 @@ export async function categoryRoutes(app: FastifyInstance) {
       if (!restored)
         return reply.status(404).send({ error: "Category not found" });
       return reply.send(restored);
+    },
+  );
+  app.delete(
+    "/categories/:id",
+    { preHandler: requireUser },
+    async (req, reply) => {
+      const userId = req.currentUser.id;
+
+      const p = idParamSchema.safeParse(req.params);
+      if (!p.success) {
+        return reply.status(400).send({
+          error: "Invalid request parameters",
+          details: z.flattenError(p.error),
+        });
+      }
+
+      const [deleted] = await db
+        .delete(categories)
+        .where(
+          and(eq(categories.id, p.data.id), eq(categories.ownerId, userId)),
+        )
+        .returning();
+
+      if (!deleted)
+        return reply.status(404).send({ error: "Category not found" });
+      return reply.status(204).send();
     },
   );
 }

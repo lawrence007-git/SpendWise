@@ -1,4 +1,10 @@
-import { ArchiveRestore, Archive, MoreVertical, Pencil } from "lucide-react";
+import {
+  ArchiveRestore,
+  Archive,
+  MoreVertical,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -15,9 +21,15 @@ type Props = {
   category: Category;
   onEdit: (c: Category) => void;
   onToggleArchive: (id: string) => void;
+  onDelete: (id: string) => void;
 };
 
-export function CategoryCard({ category: c, onEdit, onToggleArchive }: Props) {
+export function CategoryCard({
+  category: c,
+  onEdit,
+  onToggleArchive,
+  onDelete,
+}: Props) {
   const Icon = CATEGORY_ICONS[c.icon];
   const type = TYPE_STYLE[c.transactionType];
   const archived = !!c.archiveAt;
@@ -80,6 +92,12 @@ export function CategoryCard({ category: c, onEdit, onToggleArchive }: Props) {
                 <Archive className="mr-2 h-4 w-4" />
               )}
               {archived ? "Restore" : "Archive"}
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onDelete(c.id)}
+              className="text-destructive focus:text-destructive"
+            >
+              <Trash2 className="mr-2 h-4 w-4" /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

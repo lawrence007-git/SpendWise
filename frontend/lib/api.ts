@@ -21,6 +21,7 @@ export function useApi() {
       if (options.body != null && !headers.has("Content-Type")) {
         headers.set("Content-Type", "application/json");
       }
+
       if (token) headers.set("Authorization", `Bearer ${token}`);
 
       const res = await fetch(`${API_URL}${path}`, { ...options, headers });

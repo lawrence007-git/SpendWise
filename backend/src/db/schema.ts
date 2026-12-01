@@ -10,7 +10,9 @@ import {
   date,
   uniqueIndex,
   smallint,
+  check,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const transactionTypeEnum = pgEnum("transaction_type", [
   "income",
@@ -113,6 +115,7 @@ export const transactions = pgTable(
   (t) => [
     index("transactions_owner_date_idx").on(t.ownerId, t.transactionDate),
     index("transactions_account_idx").on(t.accountId),
+    index("transactions_category_idx").on(t.categoryId), // NEW
   ],
 );
 
@@ -176,5 +179,6 @@ export const budgets = pgTable(
       t.periodYear,
       t.periodMonth,
     ),
+    index("budgets_category_idx").on(t.categoryId), // NEW
   ],
 );

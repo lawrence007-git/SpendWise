@@ -1,23 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { toMinor } from "@/lib/account";
 import {
   buildLines,
   changeVsPrevious,
+  currentPeriod,
   fromMinor,
   inPeriod,
   shiftPeriod,
   summarize,
 } from "@/lib/budget";
-import type {
-  Budget,
-  BudgetActivityItem,
-  BudgetSpend,
-  BudgetWeek,
-  Period,
-} from "@/lib/types";
-import type { Category } from "@/lib/types";
+import type { Budget, Period } from "@/lib/types";
+import { useBudgets } from "@/hooks/useBudget";
 import { BudgetActivity } from "./BudgetActivity";
 import { BudgetDialog } from "./BudgetDialog";
 import { BudgetsHeader } from "./BudgetHeader";
@@ -28,43 +23,46 @@ import { BudgetStats } from "./BudgetStats";
 import { BudgetUsage } from "./BudgetUsage";
 
 type Props = {
-  initialBudgets: Budget[];
-  categories: Category[];
-  /** Per-category spending (SUM of expense transactions). Include every month you want the picker to show. */
-  spent: BudgetSpend[];
-  /** The next three are for the SELECTED period: refetch them in onPeriodChange. */
-  weekly: BudgetWeek[];
-  activity: BudgetActivityItem[];
-  initialPeriod: Period; // "this month", computed on the server
-  currency: string; // totals only add budgets in this currency
   onPeriodChange?: (p: Period) => void;
   reportHref?: string;
   activityHref?: string;
 };
 
+const FALLBACK_PERIOD: Period = { year: 2026, month: 1 };
+
 /** Client container: owns the state and composes the presentational pieces. */
-export function BudgetsView({
-  initialBudgets,
-  categories,
-  spent,
-  weekly,
-  activity,
-  initialPeriod,
-  currency,
-  onPeriodChange,
-  reportHref,
-  activityHref,
-}: Props) {
-  const [budgets, setBudgets] = useState(initialBudgets);
-  const [period, setPeriod] = useState(initialPeriod);
+export function BudgetsView({ reportHref, activityHref }: Props) {
+  const [today, setToday] = useState<Period>(FALLBACK_PERIOD);
+  const [period, setPeriod] = useState<Period>(FALLBACK_PERIOD);
   const [dialog, setDialog] = useState<{
     open: boolean;
     editing: Budget | null;
   }>({ open: false, editing: null });
 
+  useEffect(() => {
+    const now = currentPeriod();
+    setToday(now);
+    setPeriod(now);
+  }, []);
+
+  const {
+    categories,
+    budgets,
+    summary,
+    error,
+    clearError,
+    create,
+    update,
+    remove,
+    copyPrevious,
+  } = useBudgets(period);
+
+  const currency = summary?.currency ?? "";
+  const spent = useMemo(() => summary?.spent ?? [], [summary]);
+
   const lines = useMemo(
-    () => buildLines(budgets, categories, spent, period),
-    [budgets, categories, spent, period],
+    () => buildLines(budgets, categories, spent, period, currency),
+    [budgets, categories, spent, period, currency],
   );
   const totals = useMemo(() => summarize(lines, currency), [lines, currency]);
   const change = useMemo(
@@ -75,59 +73,24 @@ export function BudgetsView({
     inPeriod(b, shiftPeriod(period, -1)),
   );
 
-  const changePeriod = (p: Period) => {
-    setPeriod(p);
-    onPeriodChange?.(p);
-  };
   const openCreate = () => setDialog({ open: true, editing: null });
   const openEdit = (b: Budget) => setDialog({ open: true, editing: b });
 
-  // The amount is stored as a normalized decimal string ("5000.00"), like NUMERIC(12,2) returns it
-  const save = (categoryId: string, rawAmount: string, id?: string) => {
-    const now = new Date().toISOString();
+  // Normalize "5000" -> "5000.00" before sending, like NUMERIC(12,2) returns it
+  const save = async (categoryId: string, rawAmount: string, id?: string) => {
     const amount = fromMinor(toMinor(rawAmount));
-    setBudgets((xs) =>
-      id
-        ? xs.map((b) => (b.id === id ? { ...b, amount, updatedAt: now } : b))
-        : [
-            ...xs,
-            {
-              id: crypto.randomUUID(),
-              categoryId,
-              periodMonth: period.month,
-              periodYear: period.year,
-              amount,
-              currency,
-              createdAt: now,
-              updatedAt: now,
-            },
-          ],
+    if (id) await update(id, amount);
+    else await create(categoryId, amount);
+  };
+
+  // First load: same markup on server and client, so no hydration mismatch
+  if (!summary) {
+    return (
+      <div className="p-10 text-center text-muted-foreground">
+        {error ?? "Loading budgets..."}
+      </div>
     );
-  };
-
-  const remove = (id: string) =>
-    setBudgets((xs) => xs.filter((b) => b.id !== id));
-
-  const copyPrevious = () => {
-    const now = new Date().toISOString();
-    const prev = shiftPeriod(period, -1);
-    setBudgets((xs) => {
-      const have = new Set(
-        xs.filter((b) => inPeriod(b, period)).map((b) => b.categoryId),
-      );
-      const copies = xs
-        .filter((b) => inPeriod(b, prev) && !have.has(b.categoryId))
-        .map((b) => ({
-          ...b,
-          id: crypto.randomUUID(),
-          periodMonth: period.month,
-          periodYear: period.year,
-          createdAt: now,
-          updatedAt: now,
-        }));
-      return [...xs, ...copies];
-    });
-  };
+  }
 
   return (
     <div className="relative -mx-6 -my-8 min-h-[calc(100%+4rem)] overflow-hidden bg-gradient-hero p-6 sm:-mx-9 sm:-my-10 sm:min-h-[calc(100%+5rem)] sm:p-8">
@@ -161,8 +124,8 @@ export function BudgetsView({
         <BudgetList
           lines={lines}
           period={period}
-          currentPeriod={initialPeriod}
-          onPeriodChange={changePeriod}
+          currentPeriod={today}
+          onPeriodChange={setPeriod}
           onAdd={openCreate}
           onEdit={openEdit}
           onDelete={remove}
@@ -175,7 +138,7 @@ export function BudgetsView({
           limitMinor={totals.limitMinor}
           spentMinor={totals.spentMinor}
           currency={currency}
-          weekly={weekly}
+          weekly={summary.weekly}
           hasBudgets={totals.count > 0}
           reportHref={reportHref}
         />
@@ -183,7 +146,7 @@ export function BudgetsView({
 
       <div className="relative mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <BudgetActivity
-          items={activity}
+          items={summary.activity}
           categories={categories}
           currency={currency}
           viewAllHref={activityHref}
