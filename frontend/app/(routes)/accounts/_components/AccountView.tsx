@@ -57,15 +57,32 @@ export function AccountsView({ changePct }: Props) {
   const addAccount = (a: Account) => setAccounts((xs) => [...xs, a]);
 
   const archive = async (id: string) => {
-    const previous = accounts;
-    setAccounts((xs) => xs.filter((a) => a.id !== id)); // optimistic
+    const previousAccounts = accounts;
+    const prevActivity = activity;
+
+    setAccounts((xs) => xs.filter((a) => a.id !== id));
+    setActivity((xs) => xs.filter((r) => r.accountId !== id));
+    if (filter === id) setFilter("all");
+
     try {
       await api(`/accounts/${id}/archive`, { method: "PATCH" });
+    } catch (e) {
+      setAccounts(previousAccounts); // roll back
+      setActivity(prevActivity);
+      setError((e as Error).message);
+    }
+  };
+  const deleteAccounts = async (id: string) => {
+    const previous = accounts;
+    setAccounts((xs) => xs.filter((t) => t.id !== id)); // optimistic
+    try {
+      await api(`/accounts/${id}`, { method: "DELETE" });
     } catch (e) {
       setAccounts(previous); // roll back
       setError((e as Error).message);
     }
   };
+
   return (
     <div className="relative -mx-6 -my-8 min-h-[calc(100%+4rem)] overflow-hidden bg-gradient-hero p-6 sm:-mx-9 sm:-my-10 sm:min-h-[calc(100%+5rem)] sm:p-8">
       <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-primary-glow/20 blur-3xl" />
@@ -111,6 +128,7 @@ export function AccountsView({ changePct }: Props) {
               account={a}
               hidden={hidden}
               onArchive={archive}
+              onDelete={deleteAccounts}
             />
           ))}
           {!loading && accounts.length === 0 && (

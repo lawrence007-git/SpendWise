@@ -1,4 +1,4 @@
-import { MoreHorizontal, Wallet } from "lucide-react";
+import { MoreHorizontal, Pencil, Trash2, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -105,12 +105,15 @@ export function TransactionRow({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => onEdit(t)}>Edit</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onEdit(t)}>
+              {" "}
+              <Pencil className="mr-2 h-4 w-4" /> Edit
+            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={() => onDelete(t.id)}
               className="text-destructive"
             >
-              Delete
+              <Trash2 className="mr-2 h-4 w-4" /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

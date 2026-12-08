@@ -33,10 +33,10 @@ export type Transaction = {
   id: string;
   accountId: string;
   transactionType: TxType;
-  categoryId: string;
-  amount: string; // "250.00", a string like openingBalance
+  categoryId: string | null;
+  amount: string;
   currency: string;
-  transactionDate: string; // "2026-11-19"
+  transactionDate: string;
   description: string;
   notes: string | null;
   createdAt: string;
@@ -82,16 +82,6 @@ export type Category = {
   totalMinor?: number; // integer centavos
 };
 
-/**
- * Budget types. They mirror the `budgets` table:
- * id, owner_id, category_id, period_month, period_year, amount NUMERIC, currency, created_at, updated_at.
- * Types only: no runtime code.
- *
- * - `owner_id` is not here on purpose: the server sets it from the session and never needs it in the UI.
- * - `amount` is NUMERIC(12,2), which drivers return as a decimal STRING ("10000.00"). Keep it a string
- *   at the API boundary and convert with toMinor() (lib/account) only when doing math.
-
- */
 export type Budget = {
   id: string;
   categoryId: string;
@@ -105,9 +95,6 @@ export type Budget = {
 
 export type Period = { month: number; year: number };
 
-/* ---------- aggregates the backend computes from transactions (not stored in `budgets`) ---------- */
-
-/** Total expense per category for a month. `spent` is a decimal string (SUM of NUMERIC). */
 export type BudgetSpend = {
   categoryId: string;
   periodMonth: number;
@@ -115,19 +102,18 @@ export type BudgetSpend = {
   spent: string;
 };
 
-/** Cumulative spending at the end of each week of the selected month. */
 export type BudgetWeek = { label: string; spent: string };
 
 export type BudgetActivityItem = {
   id: string;
-  date: string; // YYYY-MM-DD
+  date: string;
   categoryId: string;
-  amount: string; // decimal string, positive
+  amount: string;
   action: "spent";
 };
 
 export type BudgetSummary = {
-  currency: string; // the user's default currency; spending is only summed in this currency
+  currency: string;
   spent: BudgetSpend[];
   weekly: BudgetWeek[];
   activity: BudgetActivityItem[];
@@ -142,6 +128,78 @@ export type BudgetLine = {
   status: BudgetStatus;
 };
 
+export type ReportRange =
+  | "this_month"
+  | "last_month"
+  | "last_3_months"
+  | "this_year";
+
+export type ReportFilters = { range: ReportRange; accountId: string };
+
+export type ReportTotals = {
+  currency: string;
+  from: string;
+  to: string;
+  income: string;
+  expense: string;
+  net: string;
+};
+
+export type ReportCategorySpend = { categoryId: string | null; spent: string };
+
+export type ReportTrendPoint = {
+  periodMonth: number;
+  periodYear: number;
+  income: string;
+  expense: string;
+};
+
+export type ReportData = {
+  currency: string;
+  period: Period;
+  current: ReportTotals;
+  previous: ReportTotals;
+  categorySpend: ReportCategorySpend[];
+  previousCategorySpend: ReportCategorySpend[];
+  trend: ReportTrendPoint[];
+  categories: Category[];
+  accounts: TxAccount[];
+  budgets: Budget[];
+  budgetSpent: BudgetSpend[];
+  transactions: Transaction[];
+};
+
+export type TrendRow = {
+  label: string;
+  year: number;
+  incomeMinor: number;
+  expenseMinor: number;
+  netMinor: number;
+};
+
+export type BreakdownItem = {
+  id: string;
+  name: string;
+  icon: CategoryIcon;
+  tone: string;
+  spentMinor: number;
+  pct: number;
+};
+
+export type InsightIcon = "trend" | "savings" | "budget";
+export type InsightTone =
+  | "tone-success"
+  | "tone-amber"
+  | "tone-destructive"
+  | "tone-primary";
+
+export type ReportInsight = {
+  id: string;
+  icon: InsightIcon;
+  tone: InsightTone;
+  title: string;
+  note: string;
+};
 /* ---------- derived UI shapes ---------- */
 export type BudgetStatus = "on_track" | "near_limit" | "over";
 

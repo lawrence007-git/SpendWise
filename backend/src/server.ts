@@ -7,6 +7,7 @@ import { accountRoutes } from "./routes/account.js";
 import { transactionRoutes } from "./routes/transaction.js";
 import { categoryRoutes } from "./routes/category.js";
 import { budgetRoutes } from "./routes/budget.js";
+import { reportRoutes } from "./routes/reports.js";
 import Fastify, { type FastifyError } from "fastify";
 
 const app = Fastify({ logger: true });
@@ -40,6 +41,7 @@ await app.register(accountRoutes);
 await app.register(transactionRoutes);
 await app.register(categoryRoutes);
 await app.register(budgetRoutes);
+await app.register(reportRoutes);
 
 await app.listen({
   port: Number(process.env.PORT ?? 4000),

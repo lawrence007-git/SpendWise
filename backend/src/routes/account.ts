@@ -186,4 +186,32 @@ export async function accountRoutes(app: FastifyInstance) {
       );
     },
   );
+
+  app.delete(
+    "/accounts/:id",
+    { preHandler: requireUser },
+    async (req, reply) => {
+      const userId = req.currentUser.id;
+
+      const paramValidation = accountIdParamSchema.safeParse(req.params);
+      if (!paramValidation.success) {
+        return reply.status(400).send({
+          error: "Invalid request parameters",
+          details: z.flattenError(paramValidation.error),
+        });
+      }
+      const { id } = paramValidation.data;
+
+      // delete the account (its transactions are removed by the cascade)
+      const [deleted] = await db
+        .delete(accounts)
+        .where(and(eq(accounts.id, id), eq(accounts.ownerId, userId)))
+        .returning();
+
+      if (!deleted) {
+        return reply.status(404).send({ error: "Account not found" });
+      }
+      return reply.status(204).send();
+    },
+  );
 }

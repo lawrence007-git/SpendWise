@@ -1,4 +1,4 @@
-import { MoreVertical, Star } from "lucide-react";
+import { MoreVertical, Archive, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -16,13 +16,14 @@ type Props = {
   account: Account;
   hidden: boolean;
   onArchive: (id: string) => void;
+  onDelete: (id: string) => void;
 };
 
 export function AccountCard({
   account: a,
   hidden,
-
   onArchive,
+  onDelete,
 }: Props) {
   const k = KIND[a.accountType];
   const tone = TONE[a.tone];
@@ -78,11 +79,14 @@ export function AccountCard({
           </DropdownMenuTrigger>
 
           <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => onArchive(a.id)}>
+              <Archive className="mr-2 h-4 w-4" /> Archive
+            </DropdownMenuItem>
             <DropdownMenuItem
-              onClick={() => onArchive(a.id)}
-              className="text-destructive"
+              onClick={() => onDelete(a.id)}
+              className="text-destructive focus:text-destructive"
             >
-              Archive
+              <Trash2 className="mr-2 h-4 w-4" /> Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

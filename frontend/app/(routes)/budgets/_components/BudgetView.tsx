@@ -50,7 +50,6 @@ export function BudgetsView({ reportHref, activityHref }: Props) {
     budgets,
     summary,
     error,
-    clearError,
     create,
     update,
     remove,
