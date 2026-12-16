@@ -1,5 +1,6 @@
 import { ListOrdered } from "lucide-react";
-import { toMinor } from "@/lib/account";
+import { amountMinor } from "@/lib/transaction";
+
 import { formatDate, formatMoney } from "@/lib/budget";
 import type { Category, Transaction } from "@/lib/types";
 import { ReportPanel } from "./ReportPanel";
@@ -15,7 +16,7 @@ export function TopExpenses({ transactions, categories, limit = 5 }: Props) {
   const names = new Map(categories.map((c) => [c.id, c.name]));
   const rows = transactions
     .filter((t) => t.transactionType === "expense")
-    .map((t) => ({ t, minor: toMinor(t.amount) }))
+    .map((t) => ({ t, minor: amountMinor(t) }))
     .sort((a, b) => b.minor - a.minor)
     .slice(0, limit);
 

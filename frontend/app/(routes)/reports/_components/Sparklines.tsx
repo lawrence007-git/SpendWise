@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { smoothPath } from "@/lib/dashboard-helpers";
 
 type Props = { values: number[]; className?: string };
 
@@ -16,13 +17,7 @@ export function Sparkline({ values, className }: Props) {
   const x = (i: number) => (W * i) / (values.length - 1);
   const y = (v: number) => H - pad - ((v - min) / range) * (H - pad * 2);
 
-  const line = values
-    .map((v, i) => {
-      if (i === 0) return `M${x(0).toFixed(1)} ${y(v).toFixed(1)}`;
-      const mid = (x(i - 1) + x(i)) / 2;
-      return `C${mid.toFixed(1)} ${y(values[i - 1]).toFixed(1)}, ${mid.toFixed(1)} ${y(v).toFixed(1)}, ${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
-    })
-    .join(" ");
+  const line = smoothPath(values.map((v, i) => ({ x: x(i), y: y(v) })));
 
   return (
     <svg

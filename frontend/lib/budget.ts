@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { toMinor } from "@/lib/account";
+import { amountSchema, toMinor } from "@/lib/account";
 import type { Category } from "@/lib/types";
 import type {
   Budget,
@@ -96,10 +96,7 @@ export const periodOptions = (
 // NUMERIC(12,2) allows up to 10 integer digits
 export const budgetSchema = z.object({
   categoryId: z.string().min(1, "Pick a category"),
-  amount: z
-    .string()
-    .regex(/^\d{1,10}(\.\d{1,2})?$/, "Enter a valid amount, e.g. 5000.00")
-    .refine((v) => toMinor(v) > 0, "Amount must be greater than 0"),
+  amount: amountSchema("50000.00"),
 });
 
 /* ---------- derived data ---------- */

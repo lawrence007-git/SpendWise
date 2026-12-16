@@ -1,46 +1,48 @@
 "use client";
 
-import { BarChart3 } from "lucide-react";
-import { useId, useState } from "react";
+import { TrendingUp } from "lucide-react";
+import { useEffect, useId, useState } from "react";
 import { formatMoney } from "@/lib/budget";
+import { compactNumber, niceScale, smoothPath } from "@/lib/dashboard-helpers";
 import type { TrendRow } from "@/lib/types";
 import { ReportPanel } from "./ReportPanel";
 
 type Props = { rows: TrendRow[]; currency: string };
 
-const W = 640,
-  H = 260,
-  L = 52,
-  R = 20,
-  T = 16,
-  B = 30;
-const PW = W - L - R,
-  PH = H - T - B;
-
 const SERIES = [
-  { key: "incomeMinor", label: "Income", tone: "tone-success", fill: true },
-  { key: "expenseMinor", label: "Expenses", tone: "tone-blue", fill: true },
+  { key: "incomeMinor", label: "Income", tone: "tone-blue", fill: true },
+  { key: "expenseMinor", label: "Expenses", tone: "tone-amber", fill: true },
   { key: "netMinor", label: "Net Savings", tone: "tone-glow", fill: false },
 ] as const;
 
-const niceStep = (x: number) => {
-  const pow = 10 ** Math.floor(Math.log10(x));
-  const n = x / pow;
-  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
-};
-const compact = (v: number) =>
-  Math.abs(v) >= 1000 ? `${+(v / 1000).toFixed(1)}k` : String(v);
+const L = 52,
+  R = 20,
+  T = 16,
+  B = 30;
 
 export function MonthlyTrendChart({ rows, currency }: Props) {
   const uid = useId().replace(/:/g, "");
-  const last = rows.length - 1;
   const [hover, setHover] = useState<number | null>(null);
-  const active = Math.min(hover ?? last, last);
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const [W, setWidth] = useState(640);
 
-  const empty = rows.every((r) => r.incomeMinor === 0 && r.expenseMinor === 0);
-  if (rows.length === 0 || empty) {
+  // Draw at the real width so labels and dots keep their size
+  useEffect(() => {
+    if (!box) return;
+    const ro = new ResizeObserver(([entry]) =>
+      setWidth(Math.max(280, Math.round(entry.contentRect.width))),
+    );
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [box]);
+
+  if (rows.every((r) => r.incomeMinor === 0 && r.expenseMinor === 0)) {
     return (
-      <ReportPanel title="Monthly Trend" icon={BarChart3}>
+      <ReportPanel
+        title="Monthly Trend"
+        icon={TrendingUp}
+        className="[&_h2]:text-base"
+      >
         <p className="py-16 text-center text-sm text-muted-foreground">
           No transactions in this period yet.
         </p>
@@ -48,39 +50,24 @@ export function MonthlyTrendChart({ rows, currency }: Props) {
     );
   }
 
-  // Plotting only: major units. Exact totals are formatted from minor units.
-  const vals = rows.flatMap((r) => [
-    r.incomeMinor / 100,
-    r.expenseMinor / 100,
-    r.netMinor / 100,
-  ]);
-  const maxV = Math.max(...vals, 1);
-  const minV = Math.min(0, ...vals);
-  const step = niceStep((maxV - minV) / 4);
-  const lo = Math.floor(minV / step) * step;
-  const hi = Math.ceil(maxV / step) * step;
-  const ticks: number[] = [];
-  for (let v = lo; v <= hi + 1e-9; v += step) ticks.push(v);
-
-  const x = (i: number) => L + (rows.length === 1 ? PW / 2 : (PW * i) / last);
-  const y = (v: number) => T + PH - ((v - lo) / (hi - lo)) * PH;
-
-  const path = (key: (typeof SERIES)[number]["key"]) =>
-    rows
-      .map((r, i) => {
-        const px = x(i).toFixed(1);
-        const py = y(r[key] / 100).toFixed(1);
-        if (i === 0) return `M${px} ${py}`;
-        const mid = ((x(i - 1) + x(i)) / 2).toFixed(1);
-        return `C${mid} ${y(rows[i - 1][key] / 100).toFixed(1)}, ${mid} ${py}, ${px} ${py}`;
-      })
-      .join(" ");
-
-  const colW = rows.length === 1 ? PW : PW / last;
+  const H = W < 480 ? 220 : 260;
+  const PW = W - L - R;
+  const PH = H - T - B;
+  const last = rows.length - 1;
+  const active = Math.min(hover ?? last, last);
   const row = rows[active];
+  const vals = rows.flatMap((r) => SERIES.map((s) => r[s.key] / 100));
+  const { lo, hi, ticks } = niceScale(Math.min(...vals), Math.max(...vals));
+  const x = (i: number) => L + (last === 0 ? PW / 2 : (PW * i) / last);
+  const y = (v: number) => T + PH - ((v - lo) / (hi - lo)) * PH;
+  const colW = last === 0 ? PW : PW / last;
 
   return (
-    <ReportPanel title="Monthly Trend" icon={BarChart3}>
+    <ReportPanel
+      title="Monthly Trend"
+      icon={TrendingUp}
+      className="[&_h2]:text-base"
+    >
       <div className="mb-2 flex flex-wrap justify-end gap-x-4 gap-y-1 text-xs text-muted-foreground">
         {SERIES.map((s) => (
           <span key={s.key} className="flex items-center gap-1.5">
@@ -90,13 +77,12 @@ export function MonthlyTrendChart({ rows, currency }: Props) {
         ))}
       </div>
 
-      <div className="relative" onMouseLeave={() => setHover(null)}>
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          className="w-full"
-          role="img"
-          aria-label="Monthly income, expenses and net savings"
-        >
+      <div
+        ref={setBox}
+        className="relative"
+        onMouseLeave={() => setHover(null)}
+      >
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" aria-hidden="true">
           {ticks.map((v) => (
             <g key={v}>
               <line
@@ -113,14 +99,16 @@ export function MonthlyTrendChart({ rows, currency }: Props) {
                 textAnchor="end"
                 className="fill-muted-foreground text-[11px]"
               >
-                {compact(v)}
+                {compactNumber(v)}
               </text>
             </g>
           ))}
 
           {SERIES.map((s) => {
             const gid = `${uid}-${s.key}`;
-            const d = path(s.key);
+            const d = smoothPath(
+              rows.map((r, i) => ({ x: x(i), y: y(r[s.key] / 100) })),
+            );
             return (
               <g key={s.key} className={s.tone}>
                 {s.fill && (
@@ -131,12 +119,12 @@ export function MonthlyTrendChart({ rows, currency }: Props) {
                           offset="0"
                           style={{
                             stopColor: "var(--tone)",
-                            stopOpacity: ".22",
+                            stopOpacity: 0.22,
                           }}
                         />
                         <stop
                           offset="1"
-                          style={{ stopColor: "var(--tone)", stopOpacity: "0" }}
+                          style={{ stopColor: "var(--tone)", stopOpacity: 0 }}
                         />
                       </linearGradient>
                     </defs>
@@ -180,34 +168,30 @@ export function MonthlyTrendChart({ rows, currency }: Props) {
           />
 
           {rows.map((r, i) => (
-            <text
-              key={i}
-              x={x(i)}
-              y={H - 8}
-              textAnchor="middle"
-              className="fill-muted-foreground text-[11px]"
-            >
-              {r.label}
-            </text>
-          ))}
-
-          {/* hover targets, one column per month */}
-          {rows.map((_, i) => (
-            <rect
-              key={i}
-              x={x(i) - colW / 2}
-              y={T}
-              width={colW}
-              height={PH}
-              fill="transparent"
-              onMouseEnter={() => setHover(i)}
-              onClick={() => setHover(i)}
-            />
+            <g key={i}>
+              <text
+                x={x(i)}
+                y={H - 8}
+                textAnchor="middle"
+                className="fill-muted-foreground text-[11px]"
+              >
+                {r.label}
+              </text>
+              <rect
+                x={x(i) - colW / 2}
+                y={T}
+                width={colW}
+                height={PH}
+                fill="transparent"
+                onMouseEnter={() => setHover(i)}
+                onClick={() => setHover(i)}
+              />
+            </g>
           ))}
         </svg>
 
         <div
-          className="pointer-events-none absolute top-2 w-44 -translate-x-1/2 rounded-xl border bg-popover p-3 text-xs shadow-elevated"
+          className="pointer-events-none mt-3 w-full rounded-xl border bg-popover p-3 text-xs shadow-elevated sm:absolute sm:top-2 sm:mt-0 sm:w-44 sm:-translate-x-1/2"
           style={{
             left: `${Math.min(Math.max((x(active) / W) * 100, 16), 84)}%`,
           }}
@@ -234,15 +218,14 @@ export function MonthlyTrendChart({ rows, currency }: Props) {
         </div>
       </div>
 
-      {/* Screen-reader version of the chart */}
       <table className="sr-only">
         <caption>Monthly income, expenses and net savings</caption>
         <thead>
           <tr>
             <th>Month</th>
-            <th>Income</th>
-            <th>Expenses</th>
-            <th>Net savings</th>
+            {SERIES.map((s) => (
+              <th key={s.key}>{s.label}</th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -251,9 +234,9 @@ export function MonthlyTrendChart({ rows, currency }: Props) {
               <td>
                 {r.label} {r.year}
               </td>
-              <td>{formatMoney(r.incomeMinor, currency)}</td>
-              <td>{formatMoney(r.expenseMinor, currency)}</td>
-              <td>{formatMoney(r.netMinor, currency)}</td>
+              {SERIES.map((s) => (
+                <td key={s.key}>{formatMoney(r[s.key], currency)}</td>
+              ))}
             </tr>
           ))}
         </tbody>

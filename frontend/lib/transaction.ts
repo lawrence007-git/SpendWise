@@ -12,10 +12,11 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
-import { peso, toMinor } from "@/lib/account";
+import { peso, toMinor, amountSchema } from "@/lib/account";
 import type { Transaction, TxType } from "./types";
+export { formatDate } from "@/lib/budget";
 
-/* ---------- Icons (only used by transactions) ---------- */
+export { TYPE_STYLE } from "@/lib/category";
 export type IconKey =
   | "cart"
   | "utensils"
@@ -41,13 +42,6 @@ export const CATEGORY_ICONS: Record<IconKey, LucideIcon> = {
   receipt: Receipt,
 };
 
-/* ---------- Styles and filters ---------- */
-// Class names come from styles/tones.css (keep them as full literals).
-export const TYPE_STYLE: Record<TxType, { label: string; tone: string }> = {
-  income: { label: "Income", tone: "tone-success" },
-  expense: { label: "Expense", tone: "tone-destructive" },
-};
-
 export const TYPE_FILTERS = [
   { value: "all", label: "All types" },
   { value: "income", label: "Income" },
@@ -58,10 +52,7 @@ export const TYPE_FILTERS = [
 export const addTransactionSchema = z.object({
   type: z.enum(["income", "expense"]),
   description: z.string().trim().min(2, "Add a short description").max(80),
-  amount: z
-    .string()
-    .regex(/^\d{1,10}(\.\d{1,2})?$/, "Enter a valid amount, e.g. 650.00")
-    .refine((v) => toMinor(v) > 0, "Amount must be greater than 0"),
+  amount: amountSchema("5000.00"),
   accountId: z.string().min(1, "Pick an account"),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Pick a date"),
 });
@@ -84,12 +75,6 @@ export const signedAmount = (
 ) => (t.transactionType === "income" ? "+" : "-") + peso(amountMinor(t));
 
 /* ---------- Dates ---------- */
-export const formatDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
 
 export const todayISO = () => {
   const d = new Date();

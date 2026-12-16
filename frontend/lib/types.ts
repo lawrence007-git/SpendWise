@@ -200,6 +200,48 @@ export type ReportInsight = {
   title: string;
   note: string;
 };
+
+/* ---------- Dashboard ---------- */
+
+export type DashboardData = {
+  currency: string;
+  period: Period;
+  current: ReportTotals;
+  previous: ReportTotals;
+  trend: ReportTrendPoint[];
+  categorySpend: ReportCategorySpend[];
+  previousCategorySpend: ReportCategorySpend[];
+  categories: Category[];
+  accounts: Account[];
+  budgets: Budget[];
+  budgetSpent: BudgetSpend[];
+  transactions: Transaction[];
+  duepayment: DuePayment[];
+};
+
+export type CalendarCell = {
+  iso: string;
+  day: number;
+  inMonth: boolean;
+  hasIncome: boolean;
+  hasExpense: boolean;
+};
+
+export type DuePayment = {
+  id: string;
+  description: string;
+  amount: string;
+  currency: string;
+  dueDate: string; // YYYY-MM-DD
+  categoryId: string | null;
+  accountId: string;
+};
+
+export type DashboardInsight = {
+  message: string;
+  tone: "tone-amber" | "tone-success";
+};
+
 /* ---------- derived UI shapes ---------- */
 export type BudgetStatus = "on_track" | "near_limit" | "over";
 

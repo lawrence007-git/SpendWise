@@ -1,5 +1,5 @@
 import { toMinor } from "@/lib/account";
-import { MONTHS, formatMoney, shiftPeriod } from "@/lib/budget";
+import { MONTHS, formatMoney, shiftPeriod, parsePeriod } from "@/lib/budget";
 import { CATEGORY_COLORS } from "@/lib/category";
 import type {
   BreakdownItem,
@@ -16,6 +16,7 @@ import type {
   TrendRow,
   TxAccount,
 } from "@/lib/types";
+import { categoryLookup, lastDayOf, pad2 } from "@/lib/dashboard-helpers";
 
 /* ---------- ranges ---------- */
 export const RANGE_OPTIONS: {
@@ -36,15 +37,13 @@ export const RANGE_OPTIONS: {
 export const compareLabel = (r: ReportRange) =>
   RANGE_OPTIONS.find((o) => o.value === r)?.compare ?? "the previous period";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
 /** `months` whole calendar months starting at `start`: { from, to } as YYYY-MM-DD. */
 const span = (start: Period, months: number) => {
   const end = shiftPeriod(start, months - 1);
-  const lastDay = new Date(Date.UTC(end.year, end.month, 0)).getUTCDate();
+  const lastDay = lastDayOf(end);
   return {
-    from: `${start.year}-${pad(start.month)}-01`,
-    to: `${end.year}-${pad(end.month)}-${pad(lastDay)}`,
+    from: `${start.year}-${pad2(start.month)}-01`,
+    to: `${end.year}-${pad2(end.month)}-${pad2(lastDay)}`,
   };
 };
 
@@ -61,10 +60,8 @@ export function rangeBounds(range: ReportRange, today: Period) {
           : today;
 
   const current = span(start, months);
-  const period: Period = {
-    year: Number(current.from.slice(0, 4)),
-    month: Number(current.from.slice(5, 7)),
-  };
+  const period = parsePeriod(current.from);
+
   return {
     current,
     period,
@@ -73,10 +70,7 @@ export function rangeBounds(range: ReportRange, today: Period) {
 }
 
 export function budgetPeriodFor(to: string, today: Period): Period {
-  const end: Period = {
-    year: Number(to.slice(0, 4)),
-    month: Number(to.slice(5, 7)),
-  };
+  const end = parsePeriod(to);
   return end.year * 12 + end.month > today.year * 12 + today.month
     ? today
     : end;
@@ -89,7 +83,7 @@ export function trendQuery(
 ) {
   const { year, month } = shiftPeriod(thatPeriod, -5);
   const q = new URLSearchParams({
-    from: `${year}-${pad(month)}-01`,
+    from: `${year}-${pad2(month)}-01`,
     to,
   });
   if (filters.accountId !== "all") q.set("accountId", filters.accountId);
@@ -146,7 +140,7 @@ export function buildBreakdown(
   categories: Category[],
   topN = 4,
 ): { items: BreakdownItem[]; totalMinor: number } {
-  const byId = new Map(categories.map((c) => [c.id, c]));
+  const byId = categoryLookup(categories);
   const known = spend
     .flatMap((s) => {
       if (!s.categoryId) return [];

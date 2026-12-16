@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { formatChange } from "@/lib/reports";
 import { cn } from "@/lib/utils";
+import { deltaStyle } from "@/lib/dashboard-helpers";
 
 type Props = {
   change?: number; // % vs the comparison range; undefined = nothing to compare
@@ -28,8 +29,7 @@ export function ChangePill({
     );
   }
 
-  const up = change >= 0;
-  const good = goodWhenUp ? up : !up;
+  const { up, good } = deltaStyle(change, goodWhenUp);
   const Arrow = up ? ArrowUp : ArrowDown;
 
   return (

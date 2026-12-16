@@ -4,6 +4,7 @@ import { CATEGORY_COLORS, CATEGORY_ICONS } from "@/lib/category";
 import type { BreakdownItem, Category } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ReportPanel } from "./ReportPanel";
+import { clampPct } from "@/lib/dashboard-helpers";
 
 type Props = {
   items: BreakdownItem[]; // selected range, from buildBreakdown
@@ -154,13 +155,13 @@ export function CategoryChange({
                           className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
                           role="progressbar"
                           aria-label={`${r.name} share of spending`}
-                          aria-valuenow={Math.min(r.pct, 100)}
+                          aria-valuenow={clampPct(r.pct)}
                           aria-valuemin={0}
                           aria-valuemax={100}
                         >
                           <div
                             className="tone-dot h-full rounded-full"
-                            style={{ width: `${Math.min(r.pct, 100)}%` }}
+                            style={{ width: `${clampPct(r.pct)}%` }}
                           />
                         </div>
                         <span className="w-10 text-right text-xs text-muted-foreground tabular-nums">

@@ -49,6 +49,11 @@ export const toMinor = (v: string) => {
   return Number(w || 0) * 100 + Number((f + "00").slice(0, 2));
 };
 
+export const amountSchema = (example: string) =>
+  z
+    .string()
+    .regex(/^\d{1,10}(\.\d{1,2})?$/, `Enter a valid amount, e.g. ${example}`)
+    .refine((v) => toMinor(v) > 0, "Amount must be greater than 0");
 export const addAccountSchema = z.object({
   name: z
     .string()
