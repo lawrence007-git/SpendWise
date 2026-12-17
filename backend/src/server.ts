@@ -1,7 +1,7 @@
 import "dotenv/config"; // FIRST line: loads .env so the settings exist
 import cors from "@fastify/cors";
 import { clerkPlugin } from "@clerk/fastify";
-import { pool } from "./db/pool.js";
+
 import { requireUser } from "./auth/requireUser.js";
 import { accountRoutes } from "./routes/account.js";
 import { transactionRoutes } from "./routes/transaction.js";
@@ -27,21 +27,18 @@ await app.register(cors, {
 });
 await app.register(clerkPlugin);
 
-app.get("/health", async () => ({ ok: true }));
-
-app.get("/db-check", async () => {
-  const result = await pool.query("SELECT NOW()");
-  return { connected: true, time: result.rows[0].now };
-});
-
-app.get("/me", { preHandler: requireUser }, async (req) => {
-  return req.currentUser;
-});
-await app.register(accountRoutes);
-await app.register(transactionRoutes);
-await app.register(categoryRoutes);
-await app.register(budgetRoutes);
-await app.register(reportRoutes);
+await app.register(
+  async (api) => {
+    api.get("/health", async () => ({ ok: true }));
+    api.get("/me", { preHandler: requireUser }, async (req) => req.currentUser);
+    await api.register(accountRoutes);
+    await api.register(transactionRoutes);
+    await api.register(categoryRoutes);
+    await api.register(budgetRoutes);
+    await api.register(reportRoutes);
+  },
+  { prefix: "/api" },
+);
 
 await app.listen({
   port: Number(process.env.PORT ?? 4000),
