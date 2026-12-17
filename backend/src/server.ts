@@ -26,7 +26,7 @@ await app.register(cors, {
   methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
 });
 await app.register(clerkPlugin);
-api.get("/health", async () => ({ ok: true }));
+
 await app.register(
   async (api) => {
     api.get("/health", async () => ({ ok: true }));
