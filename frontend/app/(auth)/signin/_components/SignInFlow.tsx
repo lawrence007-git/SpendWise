@@ -16,11 +16,17 @@ export function useSignInFlow() {
 
   const [errors, setErrors] = useState<FieldErrors>({});
   const [notice, setNotice] = useState("");
+  const [needsCode, setNeedsCode] = useState(false);
 
   useEffect(() => {
     if (isSignedIn) router.replace("/dashboard");
   }, [isSignedIn, router]);
 
+  async function finish() {
+    await signIn.finalize({
+      navigate: ({ decorateUrl }) => router.push(decorateUrl("/dashboard")),
+    });
+  }
   async function handleSignIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("");
@@ -47,12 +53,28 @@ export function useSignInFlow() {
     }
 
     if (signIn.status === "complete") {
-      await signIn.finalize({
-        navigate: ({ decorateUrl }) => router.push(decorateUrl("/dashboard")),
-      });
+      await finish();
+    } else if (
+      signIn.status === "needs_client_trust" ||
+      signIn.status === "needs_second_factor"
+    ) {
+      const { error } = await signIn.mfa.sendEmailCode();
+      if (error) return setNotice("Could not send the code.");
+      setNeedsCode(true);
+      setNotice("Enter the code we sent to your email.");
     } else {
       setNotice("Extra verification is required.");
     }
+  }
+
+  async function handleVerify(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const code = String(new FormData(event.currentTarget).get("code"));
+    const { error } = await signIn.mfa.verifyEmailCode({ code });
+    if (error || signIn.status !== "complete") {
+      return setNotice("Wrong or expired code.");
+    }
+    await finish();
   }
 
   function handleGoogleSignIn() {
@@ -64,7 +86,9 @@ export function useSignInFlow() {
     isSubmitting: fetchStatus === "fetching",
     errors,
     notice,
+    needsCode,
     handleSignIn,
+    handleVerify,
     handleGoogleSignIn,
   };
 }

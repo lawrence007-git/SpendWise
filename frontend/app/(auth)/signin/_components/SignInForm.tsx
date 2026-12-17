@@ -10,7 +10,9 @@ export function SignInForm() {
     isSubmitting,
     errors,
     notice,
+    needsCode,
     handleSignIn,
+    handleVerify,
     handleGoogleSignIn,
   } = useSignInFlow();
 
@@ -18,11 +20,27 @@ export function SignInForm() {
 
   return (
     <AuthForm mode="signin" notice={notice} onGoogleClick={handleGoogleSignIn}>
-      <SignInFieldsForm
-        errors={errors}
-        isSubmitting={isSubmitting}
-        onSubmit={handleSignIn}
-      />
+      {needsCode ? (
+        <form onSubmit={handleVerify} className="space-y-4">
+          <input
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            placeholder="6-digit code"
+            required
+            className="h-10 w-full rounded-md border bg-transparent px-3"
+          />
+          <button type="submit" className="h-10 w-full rounded-md border">
+            Verify
+          </button>
+        </form>
+      ) : (
+        <SignInFieldsForm
+          errors={errors}
+          isSubmitting={isSubmitting}
+          onSubmit={handleSignIn}
+        />
+      )}
     </AuthForm>
   );
 }
