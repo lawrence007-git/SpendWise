@@ -1,55 +1,32 @@
-import {
-  ArrowLeftRight,
-  BarChart3,
-  Download,
-  Landmark,
-  PiggyBank,
-  Search,
-  Tags,
-  LayoutDashboard,
-} from "lucide-react";
-import { SectionHeading } from "./SectionHeading";
-
-const features = [
+const groups = [
   {
-    icon: Landmark,
-    title: "Financial accounts",
-    text: "Track Cash, Bank, and E-wallet balances manually in one place.",
+    title: "Record",
+    items: [
+      ["Accounts", "Track cash, bank and e-wallet balances in one place."],
+      [
+        "Income and expenses",
+        "Save the amount, category, date, merchant and notes.",
+      ],
+      [
+        "Custom categories",
+        "Create, edit and archive categories that fit your life.",
+      ],
+    ],
   },
   {
-    icon: ArrowLeftRight,
-    title: "Income & expenses",
-    text: "Record amount, currency, category, date, merchant, and notes for every entry.",
+    title: "Plan",
+    items: [
+      ["Monthly budgets", "Set a limit per category and see how much is used."],
+      ["Dashboard", "Income, expenses, net cash flow and budgets together."],
+    ],
   },
   {
-    icon: Tags,
-    title: "Custom categories",
-    text: "Create, edit, and archive income and expense categories that fit your life.",
-  },
-  {
-    icon: PiggyBank,
-    title: "Monthly budgets",
-    text: "Set a limit per expense category and see usage at a glance.",
-  },
-  {
-    icon: LayoutDashboard,
-    title: "Clear dashboard",
-    text: "Total income, total expenses, net cash flow, and budget usage together.",
-  },
-  {
-    icon: BarChart3,
-    title: "Visual reports",
-    text: "Charts for spending by category and month-over-month trends.",
-  },
-  {
-    icon: Search,
-    title: "Search & filter",
-    text: "Filter by date range, account, category, and transaction type.",
-  },
-  {
-    icon: Download,
-    title: "CSV export",
-    text: "Export any selected range of transactions for your own records.",
+    title: "Review",
+    items: [
+      ["Reports", "Charts for category spending and month-to-month trends."],
+      ["Search and filter", "Narrow by date, account, category or type."],
+      ["Export", "Take your transactions with you as CSV."],
+    ],
   },
 ];
 
@@ -59,22 +36,26 @@ export function Features() {
       id="features"
       className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28"
     >
-      <SectionHeading
-        eyebrow="Features"
-        title="Everything you need to budget with confidence"
-        description="A focused toolkit for recording, organizing, and understanding your personal finances."
-      />
-      <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {features.map((f) => (
+      <h2 className="max-w-xl text-3xl font-bold sm:text-5xl">
+        Record it, plan it, review it
+      </h2>
+      <div className="mt-14">
+        {groups.map((g) => (
           <div
-            key={f.title}
-            className="group rounded-xl border bg-card p-6 transition-all hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
+            key={g.title}
+            className="grid gap-6 border-t py-10 md:grid-cols-4"
           >
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-              <f.icon className="h-5 w-5" />
-            </span>
-            <h3 className="mt-4 font-semibold">{f.title}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{f.text}</p>
+            <h3 className="text-2xl font-bold text-primary">{g.title}</h3>
+            <dl className="grid gap-8 md:col-span-3 md:grid-cols-3">
+              {g.items.map(([name, text]) => (
+                <div key={name}>
+                  <dt className="font-semibold">{name}</dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {text}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         ))}
       </div>

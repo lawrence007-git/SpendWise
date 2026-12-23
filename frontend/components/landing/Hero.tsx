@@ -1,56 +1,120 @@
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { DashboardPreview } from "./DashboardPreview";
 
-const points = [
-  "Manual entry, no bank linking",
-  "Monthly category budgets",
-  "Exact decimal totals",
+// Sample split of monthly spending, in percent
+const slices = [
+  { size: 46, offset: 0, color: "var(--primary)" },
+  { size: 31, offset: 46, color: "var(--primary-glow)" },
+  { size: 23, offset: 77, color: "hsl(220 14% 34%)" },
 ];
+
+const orbits = [
+  { tilt: -18, delay: "0s" },
+  { tilt: 16, delay: "-11s" },
+];
+
+const labels = [
+  { text: "Accounts", at: "left-0 top-[18%]" },
+  { text: "Budgets", at: "right-0 top-[30%]" },
+  { text: "Reports", at: "bottom-[12%] left-[8%]" },
+];
+
+function MoneyOrbit() {
+  return (
+    <div className="relative mx-auto aspect-square w-full max-w-[32rem]">
+      <svg viewBox="0 0 520 520" className="size-full" aria-hidden>
+        {orbits.map((o) => (
+          <g
+            key={o.tilt}
+            transform={`translate(260 260) rotate(${o.tilt}) scale(1 .38)`}
+          >
+            <circle
+              r="245"
+              fill="none"
+              stroke="var(--primary)"
+              strokeOpacity=".3"
+              vectorEffect="non-scaling-stroke"
+            />
+            <g className="orbit-dot" style={{ animationDelay: o.delay }}>
+              <circle cx="245" r="8" fill="var(--primary-glow)" />
+            </g>
+          </g>
+        ))}
+        <circle
+          cx="260"
+          cy="260"
+          r="150"
+          fill="var(--background)"
+          fillOpacity=".85"
+        />
+        {slices.map((s) => (
+          <circle
+            key={s.offset}
+            cx="260"
+            cy="260"
+            r="138"
+            fill="none"
+            stroke={s.color}
+            strokeWidth="14"
+            pathLength="100"
+            strokeDasharray={`${s.size - 1} ${101 - s.size}`}
+            strokeDashoffset={-s.offset}
+            transform="rotate(-90 260 260)"
+          />
+        ))}
+      </svg>
+      <div className="absolute inset-0 grid place-content-center text-center">
+        <p className="text-sm text-muted-foreground">Sample month, net</p>
+        <p className="font-display text-2xl font-bold tabular-nums sm:text-4xl">
+          ₱16,269.50
+        </p>
+      </div>
+      {labels.map((l) => (
+        <span
+          key={l.text}
+          className={`absolute ${l.at} rounded-full border bg-card px-3 py-1 text-sm`}
+        >
+          {l.text}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 export function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden">
+    <section
+      id="top"
+      className="relative -mt-[4.25rem] overflow-hidden pt-[4.25rem]"
+    >
       <div
-        className="bg-grid pointer-events-none absolute inset-0"
+        className="landing-sky pointer-events-none absolute inset-0"
         aria-hidden
       />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-2">
-        <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <span className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-success" />
-            Personal finance & expense tracking
-          </span>
-          <h1 className="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl lg:text-6xl">
-            Know exactly where{" "}
-            <span className="gradient-text">your money goes.</span>
+      <div className="relative mx-auto grid min-h-[calc(100svh-4.25rem)] max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2">
+        <div>
+          <h1 className="text-balance text-5xl font-bold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+            Know where every peso goes.
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-            SpendWise helps you record income and expenses, organize them into
-            categories, set monthly budgets, and understand your spending
-            through clear reports.
+          <p className="mt-6 max-w-md text-lg text-muted-foreground">
+            Record income and expenses, set monthly budgets and see clear
+            reports. No bank linking.
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button asChild size="lg">
-              <a href="#get-started">
-                Start tracking free <ArrowRight className="ml-1 h-4 w-4" />
-              </a>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="lg" className="press rounded-full">
+              <Link href="/signup">Create free account</Link>
             </Button>
-            <Button asChild size="lg" variant="inverse">
-              <a href="#features">Explore features</a>
+            <Button
+              asChild
+              size="lg"
+              variant="ghost"
+              className="press rounded-full border"
+            >
+              <a href="#how-it-works">See how it works</a>
             </Button>
           </div>
-          <ul className="mt-8 flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-5">
-            {points.map((p) => (
-              <li key={p} className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-success" /> {p}
-              </li>
-            ))}
-          </ul>
         </div>
-        <div className="animate-in fade-in slide-in-from-bottom-8 duration-1000 animate-delay-200">
-          <DashboardPreview />
-        </div>
+        <MoneyOrbit />
       </div>
     </section>
   );

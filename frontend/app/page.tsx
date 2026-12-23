@@ -5,6 +5,7 @@ import { Security } from "@/components/landing/Security";
 import { CallToAction } from "@/components/landing/CallToAction";
 import { Footer } from "@/components/landing/Footer";
 import { HowItWorks } from "@/components/landing/HowItWorks";
+import { PreviewSection } from "@/components/landing/PreviewSection";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -24,10 +25,11 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen">
+    <div className="landing dark min-h-screen">
       <Header />
       <main>
         <Hero />
+        <PreviewSection />
         <Features />
         <HowItWorks />
         <Security />
