@@ -28,10 +28,7 @@ export function Panel({
   return (
     <section
       style={delay ? { animationDelay: `${delay}ms` } : undefined}
-      className={cn(
-        "animate-fade-up rounded-2xl border bg-card p-5 shadow-soft",
-        className,
-      )}
+      className={cn("rounded-2xl border bg-card p-5 shadow-soft", className)}
     >
       <header className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-base font-bold">

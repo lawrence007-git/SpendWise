@@ -32,7 +32,7 @@ export function Hero() {
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <a href="#cta">
+              <a href="#get-started">
                 Start tracking free <ArrowRight className="ml-1 h-4 w-4" />
               </a>
             </Button>

@@ -10,15 +10,10 @@ export async function Footer() {
 
   return (
     <footer className="border-t border-border bg-surface">
-      <div className="mx-auto max-w-7xl px-6 py-16">
-        <div className="grid grid-cols-2 gap-10 md:grid-cols-4">
-          <div className="col-span-2">
-            <div className="flex items-center gap-2">
-              <Logo />
-              <span className="font-display text-sm font-bold tracking-tight">
-                Spend<span className="text-primary">Wise</span>
-              </span>
-            </div>
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 md:grid-cols-4">
+          <div className="sm:col-span-2">
+            <Logo className="w-fit" />
             <p className="mt-4 max-w-sm text-sm text-muted-foreground">
               Personal finance, made clear. Record income and expenses, set
               monthly category budgets, and see exactly where your money goes.
@@ -41,12 +36,12 @@ export async function Footer() {
                 </a>
               </li>
               <li>
-                <a href="#privacy" className="hover:text-primary">
+                <a href="#security" className="hover:text-primary">
                   Privacy
                 </a>
               </li>
               <li>
-                <Link href="/register" className="hover:text-primary">
+                <Link href="/#get-started" className="hover:text-primary">
                   Get started
                 </Link>
               </li>
@@ -81,7 +76,7 @@ export async function Footer() {
               fictional.
             </p>
           </div>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-6">
             <Link href="/privacy" className="hover:text-foreground">
               Privacy
             </Link>

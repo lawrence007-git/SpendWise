@@ -8,13 +8,13 @@
  * SpendWise design system.
  * Color values come from the provided global stylesheet (HSL), adapted to
  * Tailwind v4: tokens live on :root / .dark and are mapped in @theme inline.
- * Fonts (Inter + Plus Jakarta Sans) are loaded via <link> in __root.tsx.
+ * Fonts (Inter + Plus Jakarta Sans) are loaded with next/font in app/layout.tsx.
  */
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+    var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

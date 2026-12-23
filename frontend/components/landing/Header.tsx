@@ -33,7 +33,7 @@ export function Header() {
         </ul>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Button variant="ghost" className="hidden sm:inline-flex" asChild>
+          <Button asChild variant="ghost" className="hidden sm:inline-flex">
             <Link href="/signin">Log in</Link>
           </Button>
           <Button asChild className="hidden sm:inline-flex">
@@ -43,13 +43,14 @@ export function Header() {
             className="inline-flex h-9 w-9 items-center justify-center rounded-md border md:hidden"
             onClick={() => setOpen(!open)}
             aria-label="Toggle menu"
+            aria-expanded={open}
           >
             {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </nav>
       {open && (
-        <ul className="space-y-1 border-t px-4 py-3 md:hidden">
+        <ul className="max-h-[calc(100dvh-4rem)] space-y-1 overflow-y-auto border-t px-4 py-3 sm:px-6 md:hidden">
           {links.map((l) => (
             <li key={l.href}>
               <Link
@@ -61,7 +62,14 @@ export function Header() {
               </Link>
             </li>
           ))}
-          <li className="pt-2">
+          <li className="pt-2 sm:hidden">
+            <Button asChild variant="ghost" className="w-full">
+              <Link href="/signin" onClick={() => setOpen(false)}>
+                Log in
+              </Link>
+            </Button>
+          </li>
+          <li className="sm:hidden">
             <Button asChild className="w-full">
               <Link href="/#get-started" onClick={() => setOpen(false)}>
                 Get started

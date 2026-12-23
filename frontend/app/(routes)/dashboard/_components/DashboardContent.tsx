@@ -114,11 +114,8 @@ export function DashboardContent({
 
   return (
     <div
-      className={`relative -mx-6 -my-8 min-h-[calc(100%+4rem)] overflow-hidden bg-gradient-hero p-6 sm:-mx-9 sm:-my-10 sm:min-h-[calc(100%+5rem)] sm:p-8  ${loading ? "opacity-60 transition-opacity" : ""}`}
+      className={`relative -mx-6 -my-8 min-h-[calc(100%+4rem)] p-6 sm:-mx-9 sm:-my-10 sm:min-h-[calc(100%+5rem)] sm:p-8  ${loading ? "opacity-60 transition-opacity" : ""}`}
     >
-      <div className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-primary-glow/20 blur-3xl" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-grid opacity-60" />
-
       {error && (
         <p role="alert" className="relative mb-4 text-sm text-destructive">
           Could not refresh the Dashboard: {error}

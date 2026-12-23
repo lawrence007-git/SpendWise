@@ -32,12 +32,12 @@ const bars = [40, 55, 48, 70, 62, 80, 58, 74, 66, 88, 72, 60];
 export function DashboardPreview() {
   return (
     <div className="glow rounded-2xl border bg-card p-4 text-card-foreground sm:p-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <p className="text-xs text-muted-foreground">November 2026</p>
           <p className="font-display text-lg font-bold">Monthly overview</p>
         </div>
-        <span className="rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+        <span className="shrink-0 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
           All accounts
         </span>
       </div>
@@ -57,11 +57,11 @@ export function DashboardPreview() {
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-5">
-        <div className="rounded-xl border bg-background p-3 sm:col-span-3">
+        <div className="min-w-0 rounded-xl border bg-background p-3 sm:col-span-3">
           <p className="text-xs font-medium text-muted-foreground">
             Monthly spending trend
           </p>
-          <div className="mt-3 flex h-28 items-end gap-1.5">
+          <div className="mt-3 flex h-28 items-end gap-1 sm:gap-1.5">
             {bars.map((h, i) => (
               <div
                 key={i}

@@ -38,7 +38,7 @@ export function KpiCard({
       style={delay ? { animationDelay: `${delay}ms` } : undefined}
       className={cn(
         tone,
-        "tone-surface relative animate-fade-up overflow-hidden rounded-2xl border p-4 shadow-soft transition-shadow hover:shadow-elevated",
+        "tone-surface relative overflow-hidden rounded-2xl border p-4 shadow-soft",
       )}
     >
       <Sparkline

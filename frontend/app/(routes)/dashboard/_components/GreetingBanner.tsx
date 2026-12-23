@@ -11,7 +11,7 @@ export function GreetingBanner({ hour, quote, subtitle }: Props) {
   const name = user?.firstName;
 
   return (
-    <section className="relative animate-fade-up overflow-hidden rounded-2xl auth-visual-surface p-6 shadow-elevated sm:p-8">
+    <section className="relative overflow-hidden rounded-2xl auth-visual-surface p-6 shadow-elevated sm:p-8">
       {" "}
       <svg
         className="pointer-events-none absolute inset-0 h-full w-full"

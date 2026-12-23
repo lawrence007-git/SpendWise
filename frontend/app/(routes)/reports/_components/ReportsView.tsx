@@ -29,6 +29,7 @@ import { TopExpenses } from "./TopExpenses";
 import { ReportStatCard } from "./ReportStatsCard";
 import { ReportsHeader } from "./ReportsHeader";
 import { SpendingBreakdown } from "./SpendingBreakdown";
+import { ReportsSkeleton } from "./ReportSkeleton";
 import { useReport } from "@/hooks/useReport";
 import { toMinor } from "@/lib/account";
 
@@ -50,7 +51,7 @@ export function ReportsView() {
     return error ? (
       <p>Could not load the report: {error}</p>
     ) : (
-      <p>Loading report…</p>
+      <ReportsSkeleton />
     );
   }
 

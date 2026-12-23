@@ -57,7 +57,7 @@ export function Features() {
   return (
     <section
       id="features"
-      className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 md:py-28"
+      className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28"
     >
       <SectionHeading
         eyebrow="Features"

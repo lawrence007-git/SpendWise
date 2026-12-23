@@ -92,7 +92,7 @@ export function Sidebar() {
       <SidebarContent className="gap-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {moduleGroups.map((group) => (
           <SidebarGroup key={group.label} className="py-1">
-            <SidebarGroupLabel className="mb-0.5 h-6 text-[10px] font-semibold uppercase tracking-widest">
+            <SidebarGroupLabel className="mb-0.5 h-6 text-xs font-semibold">
               {group.label}
             </SidebarGroupLabel>
             <SidebarGroupContent>
