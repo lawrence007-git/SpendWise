@@ -24,7 +24,7 @@ export function AuthForm({
   const signup = mode === "signup";
 
   return (
-    <div className="w-full max-w-[420px]">
+    <div className="w-full max-w-[420px] motion-safe:[&>*]:animate-in motion-safe:[&>*]:fade-in motion-safe:[&>*]:slide-in-from-bottom-3 [&>*]:fill-mode-both [&>*]:duration-300 [&>*]:ease-[cubic-bezier(0.23,1,0.32,1)] [&>*:nth-child(2)]:delay-[40ms] [&>*:nth-child(3)]:delay-[80ms] [&>*:nth-child(4)]:delay-[120ms] [&>*:nth-child(5)]:delay-[160ms] [&>*:nth-child(6)]:delay-[200ms] [&_button]:transition-[transform,background-color,opacity] [&_button]:duration-150 motion-safe:[&_button:active]:scale-[0.97]">
       <div className="mb-5">
         <div className="mb-3 grid size-9 place-items-center rounded-lg bg-accent text-primary">
           <LockKeyhole className="size-5" />

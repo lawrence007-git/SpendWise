@@ -185,7 +185,7 @@ export function AuthVisual() {
           </Link>
         </div>
 
-        <div className="relative mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-5 px-10 py-5 xl:px-16">
+        <div className="relative mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-5 px-10 py-5 xl:px-16 motion-safe:[&>*]:animate-in motion-safe:[&>*]:fade-in motion-safe:[&>*]:slide-in-from-bottom-3 [&>*]:fill-mode-both [&>*]:duration-500 [&>*]:ease-[cubic-bezier(0.23,1,0.32,1)] [&>*:nth-child(2)]:delay-[90ms] [&>*:nth-child(3)]:delay-[180ms]">
           <div>
             <h2 className="font-display text-3xl font-bold leading-tight xl:text-4xl">
               Know where every dollar goes.
@@ -194,7 +194,7 @@ export function AuthVisual() {
               SpendWise turns scattered notes and spreadsheets into one clear
               picture — so your next money decision is an easy one.
             </p>
-            <ul className="mt-5 space-y-2.5">
+            <ul className="mt-5 space-y-2.5 motion-safe:[&>li]:animate-in motion-safe:[&>li]:fade-in motion-safe:[&>li]:slide-in-from-bottom-3 [&>li]:fill-mode-both [&>li]:duration-500 [&>li]:ease-[cubic-bezier(0.23,1,0.32,1)] [&>li]:delay-150 [&>li:nth-child(2)]:delay-200 [&>li:nth-child(3)]:delay-[250ms]">
               {points.map((point) => (
                 <li
                   key={point}

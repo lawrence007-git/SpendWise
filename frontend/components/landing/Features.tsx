@@ -36,9 +36,12 @@ export function Features() {
       id="features"
       className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6 sm:py-28"
     >
-      <h2 className="max-w-xl text-3xl font-bold sm:text-5xl">
-        Record it, plan it, review it
-      </h2>
+      <div className="grid items-center gap-8 lg:grid-cols-2">
+        <div data-shape="rings" aria-hidden className="h-64 lg:order-first" />
+        <h2 className="max-w-xl text-3xl font-bold sm:text-5xl">
+          Record it, plan it, review it
+        </h2>
+      </div>
       <div className="mt-14">
         {groups.map((g) => (
           <div

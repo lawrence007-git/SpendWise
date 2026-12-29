@@ -10,7 +10,7 @@ import {
 } from "@/lib/validation";
 
 export function useSignUpFlow() {
-  const { signUp } = useSignUp();
+  const { signUp, fetchStatus } = useSignUp();
   const { isSignedIn } = useAuth();
   const router = useRouter();
   const clerk = useClerk();
@@ -24,6 +24,10 @@ export function useSignUpFlow() {
   useEffect(() => {
     clerk.client?.resetSignUp();
   }, [clerk]);
+
+  useEffect(() => {
+    if (isSignedIn) router.replace("/dashboard");
+  }, [isSignedIn, router]);
 
   async function handleRegister(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,6 +105,7 @@ export function useSignUpFlow() {
 
   return {
     isSignedIn,
+    isSubmitting: fetchStatus === "fetching",
     code,
     setCode,
     userEmail,

@@ -11,6 +11,7 @@ export function CallToAction() {
     >
       <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border bg-card landing-sky px-6 py-20 text-center sm:px-12">
         <div className="relative">
+          <div data-shape="peso" aria-hidden className="mb-6 h-52" />
           <h2 className="text-balance text-3xl font-extrabold sm:text-5xl">
             Take control of your money today
           </h2>

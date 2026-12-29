@@ -1,3 +1,5 @@
+import { Motion } from "@/components/landing/Motion";
+import { Particles } from "@/components/landing/Particles";
 import { Header } from "@/components/landing/Header";
 import { Hero } from "@/components/landing/Hero";
 import { Features } from "@/components/landing/Features";
@@ -25,9 +27,11 @@ export const metadata: Metadata = {
 
 export default function HomePage() {
   return (
-    <div className="landing dark min-h-screen">
+    <div className="landing min-h-screen bg-background text-foreground">
+      <Particles />
+      <Motion />
       <Header />
-      <main>
+      <main className="relative z-10 overflow-x-clip">
         <Hero />
         <PreviewSection />
         <Features />
@@ -35,7 +39,9 @@ export default function HomePage() {
         <Security />
         <CallToAction />
       </main>
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
     </div>
   );
 }

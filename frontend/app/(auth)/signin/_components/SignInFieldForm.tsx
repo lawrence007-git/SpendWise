@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthField, PasswordField } from "../../_components/AuthField";
 import { fields, type FieldErrors } from "@/lib/validation";
@@ -20,7 +20,7 @@ export function SignInFieldsForm({
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-4 animate-fade-up">
+    <form onSubmit={onSubmit} noValidate className="space-y-4">
       <AuthField {...fields.username} error={errors.username} />
       <PasswordField
         autoComplete="current-password"
@@ -32,11 +32,15 @@ export function SignInFieldsForm({
       <Button
         type="submit"
         size="lg"
-        className="h-10 w-full bg-gradient-brand text-primary-foreground shadow-soft hover:opacity-90"
+        className="h-10 w-full bg-gradient-brand text-primary-foreground shadow-soft hover:opacity-90 [&:hover>svg]:translate-x-1 [&>svg]:transition-transform"
         disabled={isSubmitting}
       >
-        Sign in
-        <ArrowRight className="ml-2 h-4 w-4" />
+        {isSubmitting ? "Signing in..." : "Sign in"}
+        {isSubmitting ? (
+          <LoaderCircle className="ml-2 h-4 w-4 animate-spin" />
+        ) : (
+          <ArrowRight className="ml-2 h-4 w-4" />
+        )}
       </Button>
     </form>
   );

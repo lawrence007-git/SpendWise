@@ -1,4 +1,6 @@
 "use client";
+
+import { ThemeToggle } from "@/components/custom/ThemeToggle";
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
@@ -30,6 +32,7 @@ export function Header() {
           ))}
         </ul>
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <Button asChild variant="ghost" className="hidden sm:inline-flex">
             <Link href="/signin">Log in</Link>
           </Button>

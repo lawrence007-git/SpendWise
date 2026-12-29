@@ -27,29 +27,33 @@ const items = [
 export function Security() {
   return (
     <section id="security" className="scroll-mt-20 py-20 sm:py-28">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-5 lg:gap-16">
-        <div className="lg:col-span-2">
-          <SectionHeading
-            align="left"
-            eyebrow="Security & Accuracy"
-            title="Built to be trusted with your money"
-            description="Finance apps have no room for rounding errors or leaky data. SpendWise is engineered for both precision and privacy."
-            className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left"
-          />
-          <div className="mx-auto mt-8 flex max-w-sm items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft lg:mx-0">
-            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-success/15 text-success">
-              <ShieldCheck className="size-6" />
-            </span>
-            <div>
-              <p className="font-display font-bold">Owner-scoped data</p>
-              <p className="text-sm text-muted-foreground">
-                Every query checks who you are.
-              </p>
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          <div>
+            <SectionHeading
+              align="left"
+              eyebrow="Security & Accuracy"
+              title="Built to be trusted with your money"
+              description="Finance apps have no room for rounding errors or leaky data. SpendWise is engineered for both precision and privacy."
+              className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left"
+            />
+            <div className="mx-auto mt-8 flex max-w-sm items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-soft lg:mx-0">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-success/15 text-success">
+                <ShieldCheck className="size-6" />
+              </span>
+              <div>
+                <p className="font-display font-bold">Owner-scoped data</p>
+                <p className="text-sm text-muted-foreground">
+                  Every query checks who you are.
+                </p>
+              </div>
             </div>
           </div>
+
+          <div data-shape="shield" aria-hidden className="h-64 lg:h-80" />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-3">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((point) => (
             <div
               key={point.title}

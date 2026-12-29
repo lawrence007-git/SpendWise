@@ -18,10 +18,13 @@ export function DashboardView() {
 function DashboardShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative -mx-6 -my-8 min-h-[calc(100%+4rem)] bg-gradient-hero p-6 sm:-mx-9 sm:-my-10 sm:min-h-[calc(100%+5rem)] sm:p-8">
-      {children}
+      <div className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]">
+        {children}
+      </div>
     </div>
   );
 }
+
 function DashboardLoader({ today }: { today: string }) {
   const { data, loading, error } = useDashboard(today);
 

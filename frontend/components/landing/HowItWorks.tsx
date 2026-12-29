@@ -24,6 +24,7 @@ export function HowItWorks() {
       className="scroll-mt-20 border-y border-border bg-secondary/40 py-20 sm:py-28"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div data-shape="steps" aria-hidden className="mb-8 h-48" />
         <SectionHeading
           eyebrow="How it works"
           title="From first entry to full clarity in three steps"

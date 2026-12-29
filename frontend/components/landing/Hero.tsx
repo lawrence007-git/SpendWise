@@ -1,86 +1,6 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-// Sample split of monthly spending, in percent
-const slices = [
-  { size: 46, offset: 0, color: "var(--primary)" },
-  { size: 31, offset: 46, color: "var(--primary-glow)" },
-  { size: 23, offset: 77, color: "hsl(220 14% 34%)" },
-];
-
-const orbits = [
-  { tilt: -18, delay: "0s" },
-  { tilt: 16, delay: "-11s" },
-];
-
-const labels = [
-  { text: "Accounts", at: "left-0 top-[18%]" },
-  { text: "Budgets", at: "right-0 top-[30%]" },
-  { text: "Reports", at: "bottom-[12%] left-[8%]" },
-];
-
-function MoneyOrbit() {
-  return (
-    <div className="relative mx-auto aspect-square w-full max-w-[32rem]">
-      <svg viewBox="0 0 520 520" className="size-full" aria-hidden>
-        {orbits.map((o) => (
-          <g
-            key={o.tilt}
-            transform={`translate(260 260) rotate(${o.tilt}) scale(1 .38)`}
-          >
-            <circle
-              r="245"
-              fill="none"
-              stroke="var(--primary)"
-              strokeOpacity=".3"
-              vectorEffect="non-scaling-stroke"
-            />
-            <g className="orbit-dot" style={{ animationDelay: o.delay }}>
-              <circle cx="245" r="8" fill="var(--primary-glow)" />
-            </g>
-          </g>
-        ))}
-        <circle
-          cx="260"
-          cy="260"
-          r="150"
-          fill="var(--background)"
-          fillOpacity=".85"
-        />
-        {slices.map((s) => (
-          <circle
-            key={s.offset}
-            cx="260"
-            cy="260"
-            r="138"
-            fill="none"
-            stroke={s.color}
-            strokeWidth="14"
-            pathLength="100"
-            strokeDasharray={`${s.size - 1} ${101 - s.size}`}
-            strokeDashoffset={-s.offset}
-            transform="rotate(-90 260 260)"
-          />
-        ))}
-      </svg>
-      <div className="absolute inset-0 grid place-content-center text-center">
-        <p className="text-sm text-muted-foreground">Sample month, net</p>
-        <p className="font-display text-2xl font-bold tabular-nums sm:text-4xl">
-          ₱16,269.50
-        </p>
-      </div>
-      {labels.map((l) => (
-        <span
-          key={l.text}
-          className={`absolute ${l.at} rounded-full border bg-card px-3 py-1 text-sm`}
-        >
-          {l.text}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 export function Hero() {
   return (
     <section
@@ -114,7 +34,7 @@ export function Hero() {
             </Button>
           </div>
         </div>
-        <MoneyOrbit />
+        <div data-shape="peso" aria-hidden className="h-72 lg:h-[28rem]" />
       </div>
     </section>
   );

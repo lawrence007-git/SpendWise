@@ -15,6 +15,7 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import { useSidebar } from "./SideBarContext";
+import { Logo } from "@/components/landing/Logo"; // adjust path if needed
 import {
   LayoutDashboard,
   Receipt,
@@ -27,8 +28,6 @@ import {
   Users,
   Upload,
   Settings2,
-  Link2,
-  TrendingUp,
 } from "lucide-react";
 
 export const moduleGroups = [
@@ -73,22 +72,15 @@ export function Sidebar() {
   return (
     <SidebarFrame collapsible="icon">
       <SidebarHeader className="h-16 justify-center border-b border-sidebar-border px-3 group-data-[collapsible=icon]:px-2">
-        <Link
+        <Logo
           href="/dashboard"
-          aria-label="SpendWise dashboard"
-          className="flex min-w-0 items-center gap-3"
-        >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <TrendingUp className="size-5" />
-          </span>
-          <div className="group-data-[collapsible=icon]:hidden">
-            <span className="font-display text-lg font-bold">SpendWise</span>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Personal workspace
-            </p>
-          </div>
-        </Link>
+          ariaLabel="SpendWise dashboard"
+          onClick={() => setOpenMobile(false)}
+          subtitle="Personal workspace"
+          className="group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0"
+        />
       </SidebarHeader>
+
       <SidebarContent className="gap-1 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {moduleGroups.map((group) => (
           <SidebarGroup key={group.label} className="py-1">
