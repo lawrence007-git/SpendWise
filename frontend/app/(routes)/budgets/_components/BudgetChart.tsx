@@ -50,7 +50,7 @@ export function BudgetChart({ weekly, limitMinor, currency }: Props) {
     <div>
       <div className="mb-1 flex justify-end gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-primary" /> Spent
+          <span className="h-2 w-2 rounded-full bg-destructive" /> Spent
         </span>
         {limit > 0 && (
           <span className="flex items-center gap-1.5">
@@ -69,11 +69,11 @@ export function BudgetChart({ weekly, limitMinor, currency }: Props) {
           <linearGradient id="bArea" x1="0" y1="0" x2="0" y2="1">
             <stop
               offset="0"
-              style={{ stopColor: "var(--primary)", stopOpacity: ".28" }}
+              style={{ stopColor: "var(--destructive)", stopOpacity: ".28" }}
             />
             <stop
               offset="1"
-              style={{ stopColor: "var(--primary)", stopOpacity: "0" }}
+              style={{ stopColor: "var(--destructive)", stopOpacity: "0" }}
             />
           </linearGradient>
         </defs>
@@ -120,7 +120,7 @@ export function BudgetChart({ weekly, limitMinor, currency }: Props) {
           strokeWidth="2.5"
           strokeLinejoin="round"
           strokeLinecap="round"
-          style={{ stroke: "var(--primary)" }}
+          style={{ stroke: "var(--destructive)" }}
         />
         {spent.map((v, i) => (
           <circle
@@ -128,7 +128,7 @@ export function BudgetChart({ weekly, limitMinor, currency }: Props) {
             cx={x(i)}
             cy={y(v)}
             r={i === last ? 5 : 4}
-            style={{ fill: "var(--card)", stroke: "var(--primary)" }}
+            style={{ fill: "var(--card)", stroke: "var(--destructive)" }}
             strokeWidth="2.5"
           />
         ))}

@@ -1,12 +1,17 @@
 import { ArrowDown, ArrowUp, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Sparkline } from "./Sparkline";
-import { formatMoney } from "@/lib/budget";
+import { AnimatedMoney } from "./AnimateMoney";
 import { deltaStyle } from "@/lib/dashboard-helpers";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  tone: "tone-blue" | "tone-success" | "tone-destructive" | "tone-violet"; // full literals so Tailwind keeps them
+  tone:
+    | "tone-glow"
+    | "tone-blue"
+    | "tone-success"
+    | "tone-destructive"
+    | "tone-violet"; // full literals so Tailwind keeps them
   icon: LucideIcon;
   label: string;
   valueMinor: number;
@@ -38,12 +43,12 @@ export function KpiCard({
       style={delay ? { animationDelay: `${delay}ms` } : undefined}
       className={cn(
         tone,
-        "tone-surface relative overflow-hidden rounded-2xl border p-4 shadow-soft",
+        "relative min-w-0 overflow-hidden rounded-2xl border bg-card p-3 pb-14 sm:p-4 sm:pb-14 shadow-soft transition-colors hover:border-primary/40 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 fill-mode-both duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]",
       )}
     >
       <Sparkline
         values={trend}
-        className="tone-text pointer-events-none absolute bottom-0 right-0 h-14 w-1/2 opacity-50"
+        className="tone-text pointer-events-none absolute inset-x-0 bottom-0 h-12 w-full opacity-60"
       />
       <div className="relative">
         <div className="flex items-center justify-between">
@@ -52,13 +57,15 @@ export function KpiCard({
             <Icon className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
-        <p className="mt-2 text-xl font-extrabold tabular-nums sm:text-2xl">
-          {formatMoney(valueMinor, currency)}
+        <p className="mt-2 break-words text-lg font-bold tracking-tight tabular-nums sm:text-2xl">
+          <AnimatedMoney valueMinor={valueMinor} currency={currency} />
         </p>
         <p className="mt-2 flex flex-wrap items-center gap-x-1 text-[11px] sm:text-xs">
           {caption ??
             (change === undefined ? (
-              <span className="text-muted-foreground">No previous data</span>
+              <span className="text-muted-foreground">
+                No data for last month
+              </span>
             ) : (
               <>
                 <span

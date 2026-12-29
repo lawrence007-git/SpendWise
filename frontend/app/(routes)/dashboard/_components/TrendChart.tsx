@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { formatMoney } from "@/lib/budget";
-import { compactNumber, niceScale, smoothPath } from "@/lib/dashboard-helpers";
+import { niceScale, smoothPath } from "@/lib/dashboard-helpers";
 import type { TrendRow } from "@/lib/types";
 
 export type TrendSeries = {
@@ -19,6 +19,11 @@ type Props = {
   currency: string;
   ariaLabel: string;
 };
+
+const axisLabel = new Intl.NumberFormat("en", {
+  notation: "compact",
+  maximumFractionDigits: 1,
+});
 
 const L = 52,
   R = 20,
@@ -107,7 +112,7 @@ export function TrendChart({ rows, series, currency, ariaLabel }: Props) {
                 textAnchor="end"
                 className="fill-muted-foreground text-[11px]"
               >
-                {compactNumber(v)}
+                {axisLabel.format(v)}
               </text>
             </g>
           ))}
@@ -200,10 +205,10 @@ export function TrendChart({ rows, series, currency, ariaLabel }: Props) {
         </svg>
 
         <div
-          className="pointer-events-none mt-3 w-full rounded-xl border bg-popover p-3 text-xs shadow-elevated sm:absolute sm:top-2 sm:mt-0 sm:w-44 sm:-translate-x-1/2"
-          style={{
-            left: `${Math.min(Math.max((x(active) / W) * 100, 16), 84)}%`,
-          }}
+          className="pointer-events-none mt-3 w-full rounded-xl border bg-popover p-3 text-xs shadow-elevated sm:absolute sm:top-2 sm:mt-0 sm:left-[var(--tip)] sm:w-max sm:min-w-44 sm:[translate:calc(-1*var(--tip))_0]"
+          style={
+            { "--tip": `${(x(active) / W) * 100}%` } as React.CSSProperties
+          }
         >
           <p className="mb-1.5 font-bold">
             {row.label} {row.year}

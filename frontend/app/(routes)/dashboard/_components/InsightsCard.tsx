@@ -22,7 +22,7 @@ export function InsightsCard({ insight, bars }: Props) {
           Add a few transactions to see insights here.
         </p>
       ) : (
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className={cn(insight.tone, "min-w-0 flex-1")}>
             <p className="tone-icon mb-3 inline-grid h-9 w-9 place-items-center rounded-lg">
               <Lightbulb className="h-4 w-4" aria-hidden="true" />
@@ -36,12 +36,15 @@ export function InsightsCard({ insight, bars }: Props) {
               </Link>
             </Button>
           </div>
-          <div className="flex h-24 items-end gap-1.5" aria-hidden="true">
+          <div
+            className="flex h-24 w-full items-end gap-1.5 sm:w-auto"
+            aria-hidden="true"
+          >
             {bars.map((b, i) => (
               <span
                 key={i}
                 className={cn(
-                  "w-3 rounded-t-md",
+                  "max-w-6 flex-1 rounded-t-md sm:w-3 sm:flex-none",
                   i === bars.length - 1 ? "bg-primary" : "bg-primary/30",
                 )}
                 style={{ height: `${Math.max((b / max) * 100, 6)}%` }}

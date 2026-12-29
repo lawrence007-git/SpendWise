@@ -66,7 +66,7 @@ export function BudgetProgress({
                         style={{ width: `${clampPct(l.pct)}%` }}
                       />
                     </div>
-                    <p className="mt-1 flex justify-between text-xs text-muted-foreground tabular-nums">
+                    <p className="mt-1 flex flex-wrap justify-between gap-x-2 text-xs text-muted-foreground tabular-nums">
                       <span className="tone-text font-semibold">
                         {status?.label}
                       </span>

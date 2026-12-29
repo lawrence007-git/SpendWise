@@ -5,47 +5,80 @@ import { greeting } from "@/lib/dashboard";
 
 type Props = { hour: number | null; quote: string; subtitle: string };
 
-/** Hero. Decorative landscape is inline SVG, so there is no image to load. */
+/** Guilloché: the fine interwoven line work engraved on banknotes. */
+function Rosette({
+  className,
+  rx,
+  ry,
+  lines,
+}: {
+  className: string;
+  rx: number;
+  ry: number;
+  lines: number;
+}) {
+  return (
+    <svg
+      viewBox="-200 -200 400 400"
+      className={`absolute inset-0 h-full w-full ${className}`}
+    >
+      <g fill="none" stroke="currentColor" strokeWidth=".6">
+        {Array.from({ length: lines }, (_, i) => (
+          <ellipse
+            key={i}
+            rx={rx}
+            ry={ry}
+            transform={`rotate(${(i * 180) / lines})`}
+          />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+function daysLeft() {
+  const now = new Date();
+  const total = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const left = total - now.getDate();
+  const month = now.toLocaleDateString("en-US", { month: "long" });
+  return left === 0
+    ? `Last day of ${month}`
+    : `${left} ${left === 1 ? "day" : "days"} left in ${month}`;
+}
+
 export function GreetingBanner({ hour, quote, subtitle }: Props) {
   const { user } = useUser();
-  const name = user?.firstName;
+  const name = user?.username || user?.firstName;
 
   return (
-    <section className="relative overflow-hidden rounded-2xl auth-visual-surface p-6 shadow-elevated sm:p-8">
-      {" "}
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full"
-        viewBox="0 0 800 200"
-        preserveAspectRatio="xMaxYMax slice"
+    <section className="relative isolate overflow-hidden rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-soft sm:p-8">
+      <div
+        className="pointer-events-none absolute -right-36 top-1/2 -z-10 text-primary h-[420px] w-[420px] -translate-y-1/2 opacity-15 sm:-right-16 sm:opacity-30"
         aria-hidden="true"
       >
-        <path
-          d="M0 140 L90 82 L150 115 L240 52 L330 120 L410 88 L500 140 L800 140 L800 200 L0 200Z"
-          fill="white"
-          fillOpacity=".09"
+        <Rosette className="animate-guilloche" rx={196} ry={76} lines={30} />
+        <Rosette
+          className="animate-guilloche-reverse"
+          rx={132}
+          ry={52}
+          lines={24}
         />
-        <path
-          d="M0 168 L110 112 L190 150 L300 96 L420 160 L560 104 L680 150 L800 118 L800 200 L0 200Z"
-          fill="white"
-          fillOpacity=".13"
-        />
-        <g fill="hsl(175 55% 14%)" fillOpacity=".85">
-          {[600, 640, 682, 724, 766].map((x, i) => (
-            <path
-              key={x}
-              d={`M${x} 200 l-16 0 l16 ${-(54 + (i % 2) * 14)} l16 ${54 + (i % 2) * 14}z`}
-            />
-          ))}
-        </g>
-      </svg>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/35 via-black/5 to-transparent" />
-      <div className="relative max-w-xl">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+      </div>
+
+      <div className="max-w-xl">
+        <h1 className="break-words font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
           {greeting(hour)}
-          {name ? `, ${name}` : ""}! <span aria-hidden="true">👋</span>
+          {name ? `, ${name}` : ""}
         </h1>
-        <p className="mt-1.5 text-sm text-white/85 sm:text-base">{subtitle}</p>
-        <p className="mt-4 text-xs italic text-white/70">“{quote}”</p>
+        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+          {subtitle}
+        </p>
+        <p className="mt-6 text-sm text-muted-foreground">“{quote}”</p>
+        {hour !== null && (
+          <p className="mt-1 text-sm font-medium text-primary tabular-nums">
+            {daysLeft()}
+          </p>
+        )}
       </div>
     </section>
   );

@@ -46,63 +46,65 @@ export function AccountsCard({ accounts, totalMinor, currency }: Props) {
           </Button>
         </div>
       ) : (
-        <div className="grid items-center gap-4 sm:grid-cols-2">
-          <div
-            key={selected?.id ?? "all"}
-            className="animate-fade-up"
-            style={{ animationDuration: "350ms" }}
-          >
-            <BankCard
-              label={selected ? selected.name : "Total balance"}
-              kind={
-                selected
-                  ? KIND[selected.accountType].label
-                  : `${active.length} account${active.length > 1 ? "s" : ""}`
-              }
-              balanceMinor={selected ? balanceMinor(selected) : totalMinor}
-              currency={selected ? selected.currency : currency}
-              last4={subject.last4}
-              holder={user?.fullName ?? "Card holder"}
-            />
-          </div>
+        <div className="@container">
+          <div className="grid grid-cols-1 items-center gap-4 @lg:grid-cols-2">
+            <div
+              key={selected?.id ?? "all"}
+              className="flex min-w-0 animate-fade-up justify-center"
+              style={{ animationDuration: "350ms" }}
+            >
+              <BankCard
+                label={selected ? selected.name : "Total balance"}
+                kind={
+                  selected
+                    ? KIND[selected.accountType].label
+                    : `${active.length} account${active.length > 1 ? "s" : ""}`
+                }
+                balanceMinor={selected ? balanceMinor(selected) : totalMinor}
+                currency={selected ? selected.currency : currency}
+                last4={subject.last4}
+                holder={user?.username || user?.fullName || "Card holder"}
+              />
+            </div>
 
-          <div className="flex flex-col gap-2">
-            {active.slice(0, MAX_ROWS).map((a) => {
-              const Icon = KIND[a.accountType].icon;
-              const pressed = a.id === selected?.id;
-              return (
-                <button
-                  key={a.id}
-                  type="button"
-                  aria-pressed={pressed}
-                  onClick={() => setSelectedId(pressed ? null : a.id)}
-                  className={cn(
-                    TONE[a.tone],
-                    "flex w-full items-center gap-3 rounded-xl border bg-background/60 px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary",
-                    pressed &&
-                      "border-primary bg-primary/5 ring-1 ring-primary",
-                  )}
-                >
-                  <span className="tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="min-w-0 flex-1 truncate font-medium">
-                    {a.name}
-                  </span>
-                  <span className="font-bold tabular-nums">
-                    {formatMoney(balanceMinor(a), a.currency)}
-                  </span>
-                </button>
-              );
-            })}
-            <Button asChild variant="outline" className="border-dashed">
-              <Link href="/accounts">
-                <Plus aria-hidden="true" /> Add Account
-              </Link>
-            </Button>
-            <p className="text-center text-[11px] text-muted-foreground">
-              Select an account to preview it on the card.
-            </p>
+            <div className="flex flex-col gap-2">
+              {active.slice(0, MAX_ROWS).map((a) => {
+                const Icon = KIND[a.accountType].icon;
+                const pressed = a.id === selected?.id;
+                return (
+                  <button
+                    key={a.id}
+                    type="button"
+                    aria-pressed={pressed}
+                    onClick={() => setSelectedId(pressed ? null : a.id)}
+                    className={cn(
+                      TONE[a.tone],
+                      "flex w-full items-center gap-3 rounded-xl border bg-background/60 px-3 py-2.5 text-left text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary",
+                      pressed &&
+                        "border-primary bg-primary/5 ring-1 ring-primary",
+                    )}
+                  >
+                    <span className="tone-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-medium">
+                      {a.name}
+                    </span>
+                    <span className="font-bold tabular-nums">
+                      {formatMoney(balanceMinor(a), a.currency)}
+                    </span>
+                  </button>
+                );
+              })}
+              <Button asChild variant="outline" className="border-dashed">
+                <Link href="/accounts">
+                  <Plus aria-hidden="true" /> Add Account
+                </Link>
+              </Button>
+              <p className="text-center text-[11px] text-muted-foreground">
+                Select an account to preview it on the card.
+              </p>
+            </div>
           </div>
         </div>
       )}

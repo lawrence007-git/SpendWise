@@ -27,7 +27,7 @@ export function SummaryCards({ income, expense, net, count, trends }: Props) {
         label="Total Expenses"
         value={peso(expense)}
         icon={ArrowDown}
-        tone="tone-primary"
+        tone="tone-destructive"
         trend={trends?.expenses}
       />
       <StatCard
@@ -41,7 +41,7 @@ export function SummaryCards({ income, expense, net, count, trends }: Props) {
         label="Transactions"
         value={String(count)}
         icon={PieChart}
-        tone="tone-amber"
+        tone="tone-glow"
         trend={trends?.count}
       />
     </section>

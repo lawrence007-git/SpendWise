@@ -128,7 +128,7 @@ export function DashboardContent({
           subtitle={`Here’s your financial overview for ${periodLabel(thisMonth)}.`}
         />
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
           <KpiCard
             tone="tone-blue"
             icon={Wallet}
@@ -187,8 +187,8 @@ export function DashboardContent({
           />
         </div>
 
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
-          <div className="grid gap-5 self-stretch xl:grid-rows-2 [&>*]:h-full">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,19rem)]">
+          <div className="grid min-w-0 grid-cols-1 gap-5 self-stretch xl:grid-rows-2 [&>*]:h-full">
             <AccountsCard
               accounts={data.accounts}
               totalMinor={balance}
@@ -201,7 +201,7 @@ export function DashboardContent({
               currency={currency}
             />
           </div>
-          <div className="flex flex-col gap-5">
+          <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2 xl:flex xl:flex-col">
             <CalendarCard
               cells={cells}
               transactions={data.transactions}
@@ -223,7 +223,7 @@ export function DashboardContent({
 
         <TrendCard rows={rows} currency={currency} />
 
-        <div className="grid gap-5 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
           <BudgetProgress
             lines={lines}
             currency={currency}

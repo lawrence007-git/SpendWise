@@ -1,232 +1,193 @@
 "use client";
-import { useEffect, useState } from "react";
-import { CheckCircle2, Quote } from "lucide-react";
-import Link from "next/link";
-import { Area, AreaChart, ResponsiveContainer, XAxis } from "recharts";
 
-const trendData = [
-  { month: "Jun", income: 4200, expenses: 3100 },
-  { month: "Jul", income: 4200, expenses: 3450 },
-  { month: "Aug", income: 4550, expenses: 2980 },
-  { month: "Sep", income: 4300, expenses: 3320 },
-  { month: "Oct", income: 4800, expenses: 3050 },
-  { month: "Nov", income: 4800, expenses: 2760 },
-];
+import { useEffect, useRef } from "react";
+import { Logo } from "@/components/landing/Logo";
 
-const points = [
-  "Every income and expense in one place",
-  "Monthly budgets with clear progress",
-  "Reports that show where money flows",
-];
+// Sample data: the sign is one month's salary, split by what happened to it
+const income = 20000;
+const spent = 4550.5;
+const spentShare = spent / income;
 
-const currency = new Intl.NumberFormat("en-US", {
+const peso = new Intl.NumberFormat("en-PH", {
   style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
+  currency: "PHP",
 });
 
-function MiniStat({
-  label,
-  value,
-  delta,
-}: {
-  label: string;
-  value: string;
-  delta: string;
-}) {
+type Dot = {
+  x: number;
+  y: number;
+  hx: number;
+  hy: number;
+  size: number;
+  phase: number;
+  spent: boolean;
+};
+
+function PesoParticles() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pointer = { x: -999, y: -999 };
+    let dots: Dot[] = [];
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+
+    // Draw the peso sign off screen, then keep a dot wherever it has ink
+    // Colors come from the theme, and are read again when it changes
+    let keptColor = "";
+    let spentColor = "";
+    const readColors = () => {
+      const styles = getComputedStyle(canvas);
+      keptColor = styles.getPropertyValue("--success").trim();
+      spentColor = styles.getPropertyValue("--destructive").trim();
+    };
+    readColors();
+
+    const build = () => {
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      if (!width || !height) return;
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+      const mask = document.createElement("canvas");
+      mask.width = width;
+      mask.height = height;
+      const m = mask.getContext("2d")!;
+      m.font = `bold ${Math.min(width, height) * 0.9}px "Segoe UI", Arial, sans-serif`;
+      m.textAlign = "center";
+      m.textBaseline = "middle";
+      m.fillText("₱", width / 2, height / 2);
+
+      const ink = m.getImageData(0, 0, width, height).data;
+      dots = [];
+      for (let y = 0; y < height; y += 5) {
+        for (let x = 0; x < width; x += 5) {
+          const inside = ink[(y * width + x) * 4 + 3] > 128;
+          // a few strays outside the shape, like dust
+          if (!inside && Math.random() > 0.008) continue;
+          const hx = x + Math.random() * 4 - 2;
+          const hy = y + Math.random() * 4 - 2;
+          dots.push({
+            hx,
+            hy,
+            x: still ? hx : Math.random() * width,
+            y: still ? hy : Math.random() * height,
+            size: Math.random() * 1.8 + 0.7,
+            phase: Math.random() * Math.PI * 2,
+            spent: false,
+          });
+        }
+      }
+      // the top of the sign is the part already spent, in true proportion
+      const byHeight = [...dots].sort((a, b) => a.hy - b.hy);
+      byHeight.slice(0, Math.round(dots.length * spentShare)).forEach((d) => {
+        d.spent = true;
+      });
+    };
+
+    const draw = (time: number) => {
+      ctx.clearRect(0, 0, width, height);
+      for (const d of dots) {
+        const dx = d.x - pointer.x;
+        const dy = d.y - pointer.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance > 0 && distance < 70) {
+          d.x += (dx / distance) * ((70 - distance) / 8);
+          d.y += (dy / distance) * ((70 - distance) / 8);
+        }
+        // spent money keeps lifting away, what you still have stays put
+        const lift = d.spent && !still ? (time / 60 + d.phase * 20) % 40 : 0;
+        d.x += (d.hx - d.x) * 0.06;
+        d.y += (d.hy - lift - d.y) * 0.06;
+
+        const shine = still ? 0.8 : 0.6 + 0.4 * Math.sin(time / 600 + d.phase);
+        ctx.fillStyle = d.spent ? spentColor : keptColor;
+        ctx.globalAlpha = d.spent ? shine * (1 - lift / 50) : shine;
+        ctx.fillRect(d.x, d.y, d.size, d.size);
+      }
+      if (!still) frame = requestAnimationFrame(draw);
+    };
+
+    const move = (e: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - box.left;
+      pointer.y = e.clientY - box.top;
+    };
+    const leave = () => {
+      pointer.x = pointer.y = -999;
+    };
+
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      build();
+      frame = requestAnimationFrame(draw);
+    });
+    observer.observe(canvas);
+    const themeWatcher = new MutationObserver(() => {
+      readColors();
+      if (still) draw(0);
+    });
+    themeWatcher.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    if (!still) {
+      canvas.addEventListener("pointermove", move);
+      canvas.addEventListener("pointerleave", leave);
+    }
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      themeWatcher.disconnect();
+      canvas.removeEventListener("pointermove", move);
+      canvas.removeEventListener("pointerleave", leave);
+    };
+  }, []);
+
   return (
-    <div className="rounded-lg border border-border bg-background/60 p-3">
-      <p className="text-[11px] font-medium text-muted-foreground">{label}</p>
-      <p className="mt-0.5 font-display text-base font-bold">{value}</p>
-      <p className="mt-0.5 text-[11px] font-medium text-success">{delta}</p>
-    </div>
-  );
-}
-
-function MiniDashboard() {
-  return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-elevated">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-[11px] font-medium text-muted-foreground">
-            November overview
-          </p>
-          <p className="font-display text-sm font-bold">Dashboard</p>
-        </div>
-        <div className="flex gap-1.5" aria-hidden>
-          <span className="size-2 rounded-full bg-destructive/70" />
-          <span className="size-2 rounded-full bg-warning/70" />
-          <span className="size-2 rounded-full bg-success/70" />
-        </div>
-      </div>
-
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        <MiniStat label="Income" value={currency.format(4800)} delta="+8.4%" />
-        <MiniStat
-          label="Expenses"
-          value={currency.format(2760)}
-          delta="-9.5%"
-        />
-        <MiniStat label="Net flow" value={currency.format(2040)} delta="+38%" />
-      </div>
-
-      <div className="mt-3 rounded-lg border border-border bg-background/60 p-2">
-        <p className="text-xs font-semibold">Cash flow trend</p>
-        {/* No ResponsiveContainer needed; explicit dimensions prevent -1 errors */}
-        <div className="mt-2 flex justify-center overflow-hidden">
-          <AreaChart
-            width={260}
-            height={120}
-            data={trendData}
-            margin={{ top: 6, right: 4, left: 4, bottom: 0 }}
-          >
-            <defs>
-              <linearGradient id="authIncomeFill" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="0%"
-                  stopColor="var(--chart-1)"
-                  stopOpacity={0.35}
-                />
-                <stop
-                  offset="100%"
-                  stopColor="var(--chart-1)"
-                  stopOpacity={0}
-                />
-              </linearGradient>
-              <linearGradient id="authExpenseFill" x1="0" y1="0" x2="0" y2="1">
-                <stop
-                  offset="0%"
-                  stopColor="var(--chart-3)"
-                  stopOpacity={0.3}
-                />
-                <stop
-                  offset="100%"
-                  stopColor="var(--chart-3)"
-                  stopOpacity={0}
-                />
-              </linearGradient>
-            </defs>
-            <XAxis
-              dataKey="month"
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
-            />
-            <Area
-              type="monotone"
-              dataKey="income"
-              stroke="var(--chart-1)"
-              strokeWidth={2}
-              fill="url(#authIncomeFill)"
-            />
-            <Area
-              type="monotone"
-              dataKey="expenses"
-              stroke="var(--chart-3)"
-              strokeWidth={2}
-              fill="url(#authExpenseFill)"
-            />
-          </AreaChart>
-        </div>
-      </div>
-    </div>
+    <canvas ref={ref} className="absolute inset-0 size-full" aria-hidden />
   );
 }
 
 export function AuthVisual() {
   return (
-    <>
-      <aside className="auth-visual-surface relative hidden min-h-0 overflow-hidden lg:flex lg:flex-col">
-        <div
-          className="pointer-events-none absolute inset-0 bg-grid-light opacity-50"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute -left-24 top-1/3 size-[26rem] rounded-full bg-white/10 blur-3xl"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute -right-20 -top-24 size-96 rounded-full bg-white/10 blur-3xl"
-          aria-hidden
-        />
+    <aside className="relative hidden min-h-0 overflow-hidden border-r bg-background text-foreground lg:flex lg:flex-col">
+      <div className="px-10 pt-8">
+        <Logo />
+      </div>
 
-        <div className="relative mx-auto flex w-full max-w-xl px-10 pt-8 xl:px-16">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5"
-            aria-label="SpendWise home"
-          >
-            <span className="grid size-9 place-items-center rounded-xl bg-white/15 shadow-soft backdrop-blur">
-              <svg
-                viewBox="0 0 24 24"
-                className="size-5"
-                fill="none"
-                aria-hidden
-              >
-                <path
-                  d="M4 16.5 9 11l3.5 3.5L20 7"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M15 7h5v5"
-                  stroke="currentColor"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <span className="font-display text-lg font-extrabold tracking-tight">
-              SpendWise
-            </span>
-          </Link>
-        </div>
+      <div className="relative min-h-0 flex-1">
+        <PesoParticles />
+      </div>
 
-        <div className="relative mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-5 px-10 py-5 xl:px-16 motion-safe:[&>*]:animate-in motion-safe:[&>*]:fade-in motion-safe:[&>*]:slide-in-from-bottom-3 [&>*]:fill-mode-both [&>*]:duration-500 [&>*]:ease-[cubic-bezier(0.23,1,0.32,1)] [&>*:nth-child(2)]:delay-[90ms] [&>*:nth-child(3)]:delay-[180ms]">
-          <div>
-            <h2 className="font-display text-3xl font-bold leading-tight xl:text-4xl">
-              Know where every dollar goes.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-white/80">
-              SpendWise turns scattered notes and spreadsheets into one clear
-              picture — so your next money decision is an easy one.
-            </p>
-            <ul className="mt-5 space-y-2.5 motion-safe:[&>li]:animate-in motion-safe:[&>li]:fade-in motion-safe:[&>li]:slide-in-from-bottom-3 [&>li]:fill-mode-both [&>li]:duration-500 [&>li]:ease-[cubic-bezier(0.23,1,0.32,1)] [&>li]:delay-150 [&>li:nth-child(2)]:delay-200 [&>li:nth-child(3)]:delay-[250ms]">
-              {points.map((point) => (
-                <li
-                  key={point}
-                  className="flex items-start gap-2.5 text-sm font-medium"
-                >
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
-                  <span className="text-white/90">{point}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="relative text-foreground">
-            <div
-              className="absolute -inset-4 -z-10 rounded-[1.75rem] bg-white/10 blur-2xl"
-              aria-hidden
-            />
-            <MiniDashboard />
-          </div>
-
-          <figure className="hidden rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur [@media(min-height:900px)]:block">
-            <Quote className="size-5 opacity-60" aria-hidden />
-            <blockquote className="mt-2 text-sm leading-relaxed">
-              “I finally see where my salary disappears each month. The budgets
-              alone paid for the switch.”
-            </blockquote>
-            <figcaption className="mt-2 text-xs font-medium text-white/70">
-              Maya R. — SpendWise beta user
-            </figcaption>
-          </figure>
-        </div>
-      </aside>
-    </>
+      <div className="px-10 pb-10 text-center">
+        <h2 className="text-balance font-display text-4xl font-semibold tracking-tight xl:text-5xl">
+          Know where every peso goes.
+        </h2>
+        <p className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm">
+          <span className="flex items-center gap-2">
+            <span className="size-2 rounded-full bg-destructive" aria-hidden />
+            Spent {peso.format(spent)}
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="size-2 rounded-full bg-success" aria-hidden />
+            Still yours {peso.format(income - spent)}
+          </span>
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Sample month on a {peso.format(income)} salary
+        </p>
+      </div>
+    </aside>
   );
 }

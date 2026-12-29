@@ -71,7 +71,7 @@
 
   /* Sign-in brand tokens */
   --font-serif: Georgia, "Times New Roman", serif;
-  --color-brand-ink: #0c1f18;
+  --color-brand-ink: #0a0a0a;
   --color-brand-ivory: #f5f0e3;
   --color-gold: #c8a45c;
   --animate-ring-draw: ring-draw 1.2s cubic-bezier(0.23, 1, 0.32, 1) both;
@@ -105,46 +105,46 @@
 }
 
 :root {
-  --background: hsl(40 33% 98%);
-  --foreground: hsl(160 30% 10%);
+  --background: hsl(0 0% 98%);
+  --foreground: hsl(0 0% 8%);
   --card: hsl(0 0% 100%);
-  --card-foreground: hsl(160 30% 10%);
+  --card-foreground: hsl(0 0% 8%);
   --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(160 30% 10%);
-  --primary: hsl(162 72% 23%);
-  --primary-foreground: hsl(45 40% 98%);
-  --primary-glow: hsl(158 55% 36%);
-  --secondary: hsl(42 28% 94%);
-  --secondary-foreground: hsl(160 30% 10%);
-  --muted: hsl(42 28% 94%);
-  --muted-foreground: hsl(160 10% 36%);
-  --accent: hsl(42 55% 90%);
-  --accent-foreground: hsl(36 70% 24%);
+  --popover-foreground: hsl(0 0% 8%);
+  --primary: hsl(153 60% 25%);
+  --primary-foreground: hsl(0 0% 100%);
+  --primary-glow: hsl(153 50% 33%);
+  --secondary: hsl(0 0% 95%);
+  --secondary-foreground: hsl(0 0% 8%);
+  --muted: hsl(0 0% 95%);
+  --muted-foreground: hsl(0 0% 38%);
+  --accent: hsl(0 0% 95%);
+  --accent-foreground: hsl(153 60% 25%);
   --success: hsl(152 69% 31%);
   --success-foreground: hsl(0 0% 100%);
   --warning: hsl(35 92% 33%);
   --warning-foreground: hsl(0 0% 100%);
   --destructive: hsl(0 72% 46%);
   --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(40 20% 88%);
-  --input: hsl(40 20% 88%);
-  --ring: hsl(162 72% 23%);
+  --border: hsl(0 0% 89%);
+  --input: hsl(0 0% 89%);
+  --ring: hsl(153 60% 25%);
   --radius: 0.75rem;
 
-  --chart-1: hsl(162 72% 27%);
-  --chart-2: hsl(40 70% 45%);
+  --chart-1: hsl(153 60% 25%);
+  --chart-2: hsl(0 0% 38%);
   --chart-3: hsl(35 92% 45%);
   --chart-4: hsl(152 69% 36%);
   --chart-5: hsl(215 16% 60%);
 
-  --sidebar: hsl(42 30% 96%);
-  --sidebar-foreground: hsl(222 47% 11%);
-  --sidebar-primary: hsl(162 72% 23%);
+  --sidebar: hsl(0 0% 96%);
+  --sidebar-foreground: hsl(0 0% 8%);
+  --sidebar-primary: hsl(153 60% 25%);
   --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(42 28% 93%);
-  --sidebar-accent-foreground: hsl(222 47% 11%);
-  --sidebar-border: hsl(40 20% 88%);
-  --sidebar-ring: hsl(162 72% 23%);
+  --sidebar-accent: hsl(0 0% 95%);
+  --sidebar-accent-foreground: hsl(0 0% 8%);
+  --sidebar-border: hsl(0 0% 89%);
+  --sidebar-ring: hsl(153 60% 25%);
 
   --gradient-hero:
     radial-gradient(
@@ -171,45 +171,45 @@
 }
 
 .dark {
-  --background: hsl(160 24% 6%);
-  --foreground: hsl(45 25% 92%);
-  --card: hsl(160 20% 9%);
-  --card-foreground: hsl(45 25% 92%);
-  --popover: hsl(160 20% 9%);
-  --popover-foreground: hsl(45 25% 92%);
-  --primary: hsl(156 55% 58%);
-  --primary-foreground: hsl(160 40% 8%);
-  --primary-glow: hsl(156 60% 68%);
-  --secondary: hsl(160 15% 13%);
-  --secondary-foreground: hsl(45 25% 92%);
-  --muted: hsl(160 15% 13%);
-  --muted-foreground: hsl(150 8% 65%);
-  --accent: hsl(42 28% 17%);
-  --accent-foreground: hsl(43 65% 75%);
+  --background: hsl(0 0% 4%);
+  --foreground: hsl(0 0% 92%);
+  --card: hsl(0 0% 7%);
+  --card-foreground: hsl(0 0% 92%);
+  --popover: hsl(0 0% 7%);
+  --popover-foreground: hsl(0 0% 92%);
+  --primary: hsl(152 45% 56%);
+  --primary-foreground: hsl(0 0% 4%);
+  --primary-glow: hsl(152 45% 66%);
+  --secondary: hsl(0 0% 12%);
+  --secondary-foreground: hsl(0 0% 92%);
+  --muted: hsl(0 0% 12%);
+  --muted-foreground: hsl(0 0% 64%);
+  --accent: hsl(0 0% 12%);
+  --accent-foreground: hsl(152 45% 56%);
   --success: hsl(152 60% 45%);
   --success-foreground: hsl(222 47% 6%);
   --warning: hsl(38 92% 55%);
   --warning-foreground: hsl(222 47% 6%);
   --destructive: hsl(0 84% 65%);
   --destructive-foreground: hsl(222 47% 6%);
-  --border: hsl(160 14% 17%);
-  --input: hsl(160 14% 17%);
-  --ring: hsl(156 55% 58%);
+  --border: hsl(0 0% 16%);
+  --input: hsl(0 0% 16%);
+  --ring: hsl(152 45% 56%);
 
-  --chart-1: hsl(156 55% 58%);
-  --chart-2: hsl(43 65% 66%);
+  --chart-1: hsl(152 45% 56%);
+  --chart-2: hsl(0 0% 64%);
   --chart-3: hsl(38 92% 55%);
   --chart-4: hsl(152 60% 45%);
   --chart-5: hsl(215 20% 50%);
 
-  --sidebar: hsl(160 22% 7%);
-  --sidebar-foreground: hsl(210 40% 96%);
-  --sidebar-primary: hsl(156 55% 58%);
-  --sidebar-primary-foreground: hsl(222 47% 6%);
-  --sidebar-accent: hsl(160 15% 13%);
-  --sidebar-accent-foreground: hsl(210 40% 96%);
-  --sidebar-border: hsl(160 14% 17%);
-  --sidebar-ring: hsl(156 55% 58%);
+  --sidebar: hsl(0 0% 5%);
+  --sidebar-foreground: hsl(0 0% 92%);
+  --sidebar-primary: hsl(152 45% 56%);
+  --sidebar-primary-foreground: hsl(0 0% 4%);
+  --sidebar-accent: hsl(0 0% 12%);
+  --sidebar-accent-foreground: hsl(0 0% 92%);
+  --sidebar-border: hsl(0 0% 16%);
+  --sidebar-ring: hsl(152 45% 56%);
 }
 
 @layer base {
@@ -254,38 +254,26 @@
   background-image: var(--gradient-brand);
 }
 
-/* Fixed brand surface for the auth split screen: deep teal with white ink in both themes. */
+/* Fixed brand surface for the auth split screen: black and green with white ink in both themes. */
 @utility auth-visual-surface {
   background-image: linear-gradient(
     160deg,
-    hsl(162 75% 14%),
-    hsl(162 72% 23%) 55%,
-    hsl(155 55% 33%)
+    hsl(0 0% 4%),
+    hsl(0 0% 7%) 60%,
+    hsl(153 40% 12%)
   );
   color: hsl(0 0% 100%);
 }
 
 @utility auth-dark-surface {
-  background-image:
-    radial-gradient(
-      90% 85% at 96% 4%,
-      hsl(186 52% 33% / 0.85) 0%,
-      hsl(191 45% 23% / 0.45) 42%,
-      transparent 75%
-    ),
-    radial-gradient(
-      70% 60% at 85% 95%,
-      hsl(214 32% 24% / 0.55) 0%,
-      transparent 70%
-    ),
-    linear-gradient(
-      135deg,
-      hsl(216 26% 8%) 0%,
-      hsl(216 24% 11%) 55%,
-      hsl(210 28% 16%) 100%
-    );
+  background-image: linear-gradient(
+    135deg,
+    hsl(0 0% 5%),
+    hsl(0 0% 10%) 60%,
+    hsl(153 35% 13%)
+  );
   color: hsl(0 0% 100%);
-  border: 1px solid hsl(190 35% 32% / 0.35);
+  border: 1px solid hsl(153 25% 28% / 0.4);
 }
 
 @utility bg-grid-light {
@@ -443,41 +431,22 @@
   }
 }
 
-/* Landing page only: always-dark emerald theme */
-.landing-sky {
-  background:
-    radial-gradient(
-      45% 55% at 74% 42%,
-      color-mix(in srgb, var(--primary) 14%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      35% 30% at 10% 95%,
-      color-mix(in srgb, var(--primary) 7%, transparent),
-      transparent 70%
-    );
+/* Landing page */
+.landing {
+  --gradient-brand: linear-gradient(
+    135deg,
+    var(--primary),
+    var(--primary-glow)
+  );
+  background: var(--background);
+  color: var(--foreground);
 }
-.landing-sky::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(
-      1px 1px at 20% 30%,
-      color-mix(in srgb, var(--primary) 30%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      1px 1px at 70% 80%,
-      color-mix(in srgb, var(--primary) 25%, transparent),
-      transparent
-    ),
-    radial-gradient(1.5px 1.5px at 40% 65%, var(--primary), transparent);
-  background-size:
-    190px 170px,
-    260px 230px,
-    340px 310px;
-  opacity: 0.35;
+.landing-sky {
+  background: radial-gradient(
+    45% 55% at 74% 42%,
+    color-mix(in oklab, var(--primary) 10%, transparent),
+    transparent 70%
+  );
 }
 .orbit-dot {
   animation: orbit 28s linear infinite;
@@ -501,66 +470,92 @@
     transform: none;
   }
 }
-
-/* Signed-in workspace theme. Set on body so menus and dialogs match too. */
-body:has(.workspace) {
-  --background: hsl(220 14% 94%);
-  --foreground: hsl(220 22% 18%);
-  --primary: hsl(215 36% 40%);
-  --primary-foreground: hsl(0 0% 100%);
-  --primary-glow: hsl(215 30% 48%);
-  --accent: hsl(216 22% 88%);
-  --accent-foreground: hsl(215 40% 30%);
-  --muted: hsl(220 12% 90%);
-  --muted-foreground: hsl(220 10% 38%);
-  --secondary: hsl(220 12% 90%);
-  --border: hsl(220 12% 84%);
-  --input: hsl(220 12% 80%);
-  --ring: hsl(215 36% 40%);
-  --card: hsl(220 16% 97%);
-  --popover: hsl(220 16% 97%);
-  --chart-1: hsl(215 36% 44%);
-  --chart-2: hsl(180 22% 38%);
-  --sidebar: hsl(220 14% 96%);
-  --sidebar-primary: var(--primary);
-  --sidebar-accent: var(--accent);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-  --gradient-brand: linear-gradient(
-    135deg,
-    var(--primary),
-    var(--primary-glow)
-  );
-  background: var(--background);
-  color: var(--foreground);
-}
-.dark body:has(.workspace) {
-  --background: hsl(220 14% 10%);
-  --foreground: hsl(220 14% 84%);
-  --card: hsl(220 13% 13%);
-  --card-foreground: hsl(220 14% 84%);
-  --popover: hsl(220 13% 14%);
-  --popover-foreground: hsl(220 14% 84%);
-  --primary: hsl(214 32% 66%);
-  --primary-foreground: hsl(220 25% 10%);
-  --primary-glow: hsl(214 28% 58%);
-  --accent: hsl(218 18% 19%);
-  --accent-foreground: hsl(214 36% 76%);
-  --muted: hsl(220 12% 17%);
-  --muted-foreground: hsl(220 9% 62%);
-  --secondary: hsl(220 12% 17%);
-  --border: hsl(220 11% 20%);
-  --input: hsl(220 11% 24%);
-  --ring: hsl(214 32% 66%);
-  --chart-1: hsl(214 32% 66%);
-  --chart-2: hsl(180 18% 52%);
-  --sidebar: hsl(220 14% 11%);
-  --sidebar-foreground: hsl(220 14% 84%);
-}
 .workspace-glow {
   background-image: radial-gradient(
     60rem 22rem at 85% 0%,
     color-mix(in oklab, var(--primary) 5%, transparent),
     transparent 70%
   );
+}
+
+/* Auth pages (sign in and sign up) */
+:root {
+  --auth-bg-from: #fafafa;
+  --auth-bg-to: #eef4f1;
+  --auth-text: #0a0a0a;
+  --auth-accent: #196640;
+  --auth-line: #0a0a0a26;
+}
+.dark {
+  --auth-bg-from: #050505;
+  --auth-bg-to: #0b1410;
+  --auth-text: #fff;
+  --auth-accent: #5fc192;
+  --auth-line: #ffffff33;
+}
+.auth-scene {
+  --font-auth: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  color: var(--auth-text);
+  font-family: var(--font-auth);
+  background: linear-gradient(var(--auth-bg-from), var(--auth-bg-to));
+}
+.auth-serif {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 300;
+}
+.auth-card {
+  color: var(--card-foreground);
+  background: var(--card);
+}
+/* Unlayered on purpose: overrides the dark: fills on inputs and outline buttons. */
+.auth-card :is(input, [data-variant="outline"]) {
+  background-color: var(--background);
+  border-color: var(--input);
+}
+
+/* ===== Colour fixes: income green, expenses red, no gold ===== */
+
+/* Transactions cards: Expenses red, count neutral */
+.tone-primary:has(.tone-icon > .lucide-arrow-down) {
+  --tone: var(--destructive);
+}
+.tone-amber:has(.tone-icon > :is(.lucide-chart-pie, .lucide-pie-chart)) {
+  --tone: var(--muted-foreground);
+}
+
+/* Budgets: Total Spent and the Spent chart */
+.tone-blue:has(.lucide-receipt) {
+  --tone: var(--destructive);
+}
+#bArea stop {
+  stop-color: var(--destructive) !important;
+}
+svg:has(#bArea) [style*="var(--primary)"] {
+  stroke: var(--destructive) !important;
+}
+span:has(+ span > .border-dashed) > .bg-primary {
+  background-color: var(--destructive);
+}
+
+/* Reports trend chart: income green, expenses red */
+g.tone-blue,
+.justify-end > span > .tone-blue,
+.bg-popover .tone-blue {
+  --tone: var(--success);
+}
+g.tone-amber,
+.justify-end > span > .tone-amber,
+.bg-popover .tone-amber {
+  --tone: var(--destructive);
+}
+
+/* Gold lightbulbs and coins to green */
+.lucide-lightbulb.text-chart-3 {
+  color: var(--primary);
+}
+:is(#hCoin, #aCoin, #aCardAmber) stop {
+  stop-color: var(--success) !important;
+}
+[fill="#c2670a"] {
+  fill: color-mix(in oklab, var(--success) 65%, black);
 }

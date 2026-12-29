@@ -10,8 +10,13 @@ import { ReportPanel } from "./ReportPanel";
 type Props = { rows: TrendRow[]; currency: string };
 
 const SERIES = [
-  { key: "incomeMinor", label: "Income", tone: "tone-blue", fill: true },
-  { key: "expenseMinor", label: "Expenses", tone: "tone-amber", fill: true },
+  { key: "incomeMinor", label: "Income", tone: "tone-success", fill: true },
+  {
+    key: "expenseMinor",
+    label: "Expenses",
+    tone: "tone-destructive",
+    fill: true,
+  },
   { key: "netMinor", label: "Net Savings", tone: "tone-glow", fill: false },
 ] as const;
 

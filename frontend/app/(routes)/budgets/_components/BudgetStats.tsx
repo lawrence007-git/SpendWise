@@ -102,7 +102,7 @@ export function BudgetStats({
         deco={<Sparkline />}
       />
       <Stat
-        tone="tone-blue"
+        tone="tone-destructive"
         icon={Receipt}
         label="Total Spent"
         verified

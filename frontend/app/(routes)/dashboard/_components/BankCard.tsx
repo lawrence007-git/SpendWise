@@ -1,4 +1,5 @@
 import { formatMoney } from "@/lib/budget";
+import { AnimatedMoney } from "./AnimateMoney";
 import { maskedCardNumber } from "@/lib/dashboard-helpers";
 
 type Props = {
@@ -23,7 +24,7 @@ export function BankCard({
     <div
       role="group"
       aria-label={`${label}, ${formatMoney(balanceMinor, currency)}`}
-      className="relative flex min-h-48 w-full max-w-sm flex-col justify-between overflow-hidden rounded-2xl auth-dark-surface p-5 shadow-elevated transition-[transform,border-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-teal-400/50 hover:shadow-[0_20px_40px_-18px_rgba(2,6,23,0.85),0_0_0_1px_rgba(45,212,191,0.18)] sm:aspect-[1.586/1]"
+      className="relative flex min-h-48 w-full max-w-sm flex-col justify-between overflow-hidden rounded-2xl auth-dark-surface p-5 shadow-elevated transition-[transform,border-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-teal-400/50 hover:shadow-[0_20px_40px_-18px_rgba(2,6,23,0.85),0_0_0_1px_rgba(45,212,191,0.18)] min-[400px]:aspect-[1.586/1]"
     >
       <div className="relative flex items-start justify-between">
         {/* chip */}
@@ -76,8 +77,8 @@ export function BankCard({
           <span className="truncate">{label}</span>
           <span className="ml-2 shrink-0">{kind}</span>
         </p>
-        <p className="mt-0.5 text-3xl font-extrabold tabular-nums drop-shadow-sm">
-          {formatMoney(balanceMinor, currency)}
+        <p className="mt-0.5 text-2xl font-extrabold min-[400px]:text-3xl tabular-nums drop-shadow-sm">
+          <AnimatedMoney valueMinor={balanceMinor} currency={currency} />
         </p>
         <p className="mt-2 font-mono text-sm tracking-[0.2em] text-white/90">
           {maskedCardNumber(last4)}

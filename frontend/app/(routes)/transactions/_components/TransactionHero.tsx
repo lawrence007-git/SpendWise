@@ -26,9 +26,9 @@ export function HeroIllustration() {
           <stop offset="1" style={{ stopColor: "#d4f1f6" }} />
         </linearGradient>
         <linearGradient id="hCoin" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style={{ stopColor: "#fde68a" }} />
-          <stop offset=".55" style={{ stopColor: "#f59e0b" }} />
-          <stop offset="1" style={{ stopColor: "#b45309" }} />
+          <stop offset="0" style={{ stopColor: "#c7ead8" }} />
+          <stop offset=".55" style={{ stopColor: "#5fae88" }} />
+          <stop offset="1" style={{ stopColor: "#2f6b50" }} />
         </linearGradient>
         <linearGradient id="hSwoosh" x1="0" y1="0" x2="1" y2="0">
           <stop
@@ -207,7 +207,7 @@ export function HeroIllustration() {
           <circle
             r="36"
             fill="none"
-            stroke="#fff7d6"
+            stroke="#e6f5ed"
             strokeOpacity=".6"
             strokeWidth="3"
           />
@@ -216,7 +216,7 @@ export function HeroIllustration() {
             textAnchor="middle"
             fontSize="46"
             fontWeight="800"
-            fill="#fff8e1"
+            fill="#eef9f3"
           >
             $
           </text>
@@ -243,7 +243,7 @@ export function HeroIllustration() {
           <circle
             r="20"
             fill="none"
-            stroke="#fff7d6"
+            stroke="#e6f5ed"
             strokeOpacity=".6"
             strokeWidth="2"
           />
@@ -252,7 +252,7 @@ export function HeroIllustration() {
             textAnchor="middle"
             fontSize="26"
             fontWeight="800"
-            fill="#fff8e1"
+            fill="#eef9f3"
           >
             $
           </text>
@@ -267,7 +267,7 @@ export function HeroIllustration() {
           <circle
             r="10"
             fill="none"
-            stroke="#fff7d6"
+            stroke="#e6f5ed"
             strokeOpacity=".6"
             strokeWidth="2"
           />
